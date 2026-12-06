@@ -1,3 +1,4 @@
+
 "use strict";
 
 /* =========================================================
@@ -10,6 +11,11 @@
    - Firebase UID identifies each Profile
    - Google email reservation prevents duplicate account email
    - Username comes from Google email in application logic
+   - Public visitors can read sites, news and banners
+   - Verified permanent Admin can create/update/delete
+     sites, news and banners
+   - Only Admin can write public application content
+   - siteClicks remains read-only for browser clients
    - User can read only their own Profile
    - Admin can read/list all Profiles
    - Mobile number is NOT globally unique
@@ -67,6 +73,7 @@ const {
     "firebase/firestore"
   );
 
+
 /* =========================================================
    CONFIGURATION
 ========================================================= */
@@ -100,6 +107,7 @@ const MOBILE_B =
   "+8801812345678";
 
 let env;
+
 
 /* =========================================================
    AUTH HELPERS
@@ -181,6 +189,7 @@ function guestDb() {
     .unauthenticatedContext()
     .firestore();
 }
+
 
 /* =========================================================
    DATA HELPERS
@@ -345,6 +354,7 @@ function offerPaidData({
   };
 }
 
+
 /* =========================================================
    PROFILE BOOTSTRAP
 
@@ -409,6 +419,7 @@ async function bootstrapUser(
   return db;
 }
 
+
 /* =========================================================
    MOBILE SAVE
 ========================================================= */
@@ -454,6 +465,7 @@ async function saveMobile(
   return db;
 }
 
+
 /* =========================================================
    OFFER PAID
 ========================================================= */
@@ -480,6 +492,7 @@ async function markOfferPaid(
     })
   );
 }
+
 
 /* =========================================================
    TEST ENVIRONMENT
@@ -519,12 +532,13 @@ beforeEach(
   }
 );
 
+
 /* =========================================================
-   PUBLIC COLLECTIONS
+   PUBLIC COLLECTIONS — READ ACCESS
 ========================================================= */
 
 test(
-  "public application collections are readable but browser writes are denied",
+  "public visitors can read sites, news, banners and siteClicks",
 
   async () => {
     const db =
@@ -551,22 +565,323 @@ test(
         )
       );
 
+      await assertSucceeds(
+        getDocs(
+          collection(
+            db,
+            collectionName
+          )
+        )
+      );
+    }
+  }
+);
+
+
+/* =========================================================
+   ADMIN CONTENT CRUD — SITES / NEWS / BANNERS
+========================================================= */
+
+test(
+  "verified permanent Admin can create, update and delete sites, news and banners",
+
+  async () => {
+    const db =
+      adminDb();
+
+    const adminManagedCollections = [
+      "sites",
+      "news",
+      "banners"
+    ];
+
+    for (
+      const collectionName
+      of adminManagedCollections
+    ) {
+      const contentRef =
+        doc(
+          db,
+          collectionName,
+          `admin-crud-${collectionName}`
+        );
+
+      // CREATE
+      await assertSucceeds(
+        setDoc(
+          contentRef,
+          {
+            title: `Initial ${collectionName} item`,
+            description: "Created by verified permanent Admin"
+          }
+        )
+      );
+
+      // UPDATE
+      await assertSucceeds(
+        updateDoc(
+          contentRef,
+          {
+            title: `Updated ${collectionName} item`,
+            description: "Updated by verified permanent Admin"
+          }
+        )
+      );
+
+      // Confirm the update was saved.
+      const updatedSnapshot =
+        await getDoc(
+          contentRef
+        );
+
+      assert.equal(
+        updatedSnapshot.exists(),
+        true
+      );
+
+      assert.equal(
+        updatedSnapshot.data().title,
+        `Updated ${collectionName} item`
+      );
+
+      // DELETE
+      await assertSucceeds(
+        deleteDoc(
+          contentRef
+        )
+      );
+
+      const deletedSnapshot =
+        await getDoc(
+          contentRef
+        );
+
+      assert.equal(
+        deletedSnapshot.exists(),
+        false
+      );
+    }
+  }
+);
+
+
+test(
+  "regular verified Google users cannot create, update or delete sites, news and banners",
+
+  async () => {
+    const admin =
+      adminDb();
+
+    const regularUser =
+      userDb(
+        "regular-content-user",
+        "regular-content-user@example.com"
+      );
+
+    const adminManagedCollections = [
+      "sites",
+      "news",
+      "banners"
+    ];
+
+    // Seed existing documents through the Admin account.
+    for (
+      const collectionName
+      of adminManagedCollections
+    ) {
+      await assertSucceeds(
+        setDoc(
+          doc(
+            admin,
+            collectionName,
+            `protected-${collectionName}`
+          ),
+          {
+            title: `Protected ${collectionName} item`
+          }
+        )
+      );
+    }
+
+    // A regular user must not create, update or delete them.
+    for (
+      const collectionName
+      of adminManagedCollections
+    ) {
+      const existingRef =
+        doc(
+          regularUser,
+          collectionName,
+          `protected-${collectionName}`
+        );
+
+      const newRef =
+        doc(
+          regularUser,
+          collectionName,
+          `regular-attempt-${collectionName}`
+        );
+
+      await assertFails(
+        setDoc(
+          newRef,
+          {
+            title: "Unauthorized content"
+          }
+        )
+      );
+
+      await assertFails(
+        updateDoc(
+          existingRef,
+          {
+            title: "Unauthorized update"
+          }
+        )
+      );
+
+      await assertFails(
+        deleteDoc(
+          existingRef
+        )
+      );
+    }
+  }
+);
+
+
+test(
+  "unverified or non-Google account using the Admin email cannot manage content",
+
+  async () => {
+    const unverifiedAdmin =
+      unverifiedDb(
+        "unverified-admin-uid",
+        ADMIN_EMAIL
+      );
+
+    const nonGoogleAdmin =
+      nonGoogleDb(
+        "non-google-admin-uid",
+        ADMIN_EMAIL
+      );
+
+    const contentCollections = [
+      "sites",
+      "news",
+      "banners"
+    ];
+
+    for (
+      const collectionName
+      of contentCollections
+    ) {
       await assertFails(
         setDoc(
           doc(
-            db,
+            unverifiedAdmin,
             collectionName,
-            "sample"
+            `unverified-${collectionName}`
           ),
           {
-            unsafe:
-              true
+            title: "Unverified attempt"
+          }
+        )
+      );
+
+      await assertFails(
+        setDoc(
+          doc(
+            nonGoogleAdmin,
+            collectionName,
+            `non-google-${collectionName}`
+          ),
+          {
+            title: "Non-Google attempt"
           }
         )
       );
     }
   }
 );
+
+
+/* =========================================================
+   SITE CLICKS — READ ONLY
+========================================================= */
+
+test(
+  "siteClicks remains read-only for guests, regular users and Admin",
+
+  async () => {
+    const guest =
+      guestDb();
+
+    const regularUser =
+      userDb(
+        "site-click-user",
+        "site-click-user@example.com"
+      );
+
+    const admin =
+      adminDb();
+
+    // Public read is allowed.
+    await assertSucceeds(
+      getDoc(
+        doc(
+          guest,
+          "siteClicks",
+          "sample"
+        )
+      )
+    );
+
+    await assertSucceeds(
+      getDoc(
+        doc(
+          regularUser,
+          "siteClicks",
+          "sample"
+        )
+      )
+    );
+
+    await assertSucceeds(
+      getDoc(
+        doc(
+          admin,
+          "siteClicks",
+          "sample"
+        )
+      )
+    );
+
+    // Browser-side writes remain denied, including Admin.
+    for (
+      const db
+      of [
+        guest,
+        regularUser,
+        admin
+      ]
+    ) {
+      await assertFails(
+        setDoc(
+          doc(
+            db,
+            "siteClicks",
+            "blocked-write"
+          ),
+          {
+            clicks: 1
+          }
+        )
+      );
+    }
+  }
+);
+
 
 test(
   "unknown collections are denied by default",
@@ -603,6 +918,7 @@ test(
     );
   }
 );
+
 
 /* =========================================================
    VERIFIED GOOGLE AUTHENTICATION
@@ -675,6 +991,7 @@ test(
   }
 );
 
+
 test(
   "unverified Google account cannot create Profile",
 
@@ -732,6 +1049,7 @@ test(
     );
   }
 );
+
 
 test(
   "non-Google authentication provider cannot create Profile",
@@ -791,6 +1109,7 @@ test(
   }
 );
 
+
 test(
   "guest cannot read private Profile",
 
@@ -811,6 +1130,7 @@ test(
     );
   }
 );
+
 
 /* =========================================================
    PROFILE PRIVACY
@@ -858,6 +1178,7 @@ test(
   }
 );
 
+
 test(
   "regular user cannot list Profile collection",
 
@@ -883,6 +1204,7 @@ test(
     );
   }
 );
+
 
 test(
   "Admin can read and list registered Profiles",
@@ -927,6 +1249,7 @@ test(
     );
   }
 );
+
 
 /* =========================================================
    PROFILE UPDATE
@@ -1001,6 +1324,7 @@ test(
   }
 );
 
+
 test(
   "owner cannot change Profile email to another email",
 
@@ -1038,6 +1362,7 @@ test(
     );
   }
 );
+
 
 test(
   "owner cannot change own account status",
@@ -1077,6 +1402,7 @@ test(
   }
 );
 
+
 test(
   "Profile cannot be deleted by owner",
 
@@ -1104,6 +1430,7 @@ test(
     );
   }
 );
+
 
 test(
   "Admin cannot directly modify user Profile",
@@ -1135,6 +1462,7 @@ test(
     );
   }
 );
+
 
 /* =========================================================
    EMAIL RESERVATION
@@ -1182,6 +1510,7 @@ test(
   }
 );
 
+
 test(
   "email reservation collection cannot be listed by regular user",
 
@@ -1208,6 +1537,7 @@ test(
   }
 );
 
+
 test(
   "same verified email cannot be registered to a second Firebase UID",
 
@@ -1228,6 +1558,7 @@ test(
     );
   }
 );
+
 
 test(
   "email reservation cannot be modified after creation",
@@ -1270,6 +1601,7 @@ test(
     );
   }
 );
+
 
 /* =========================================================
    MOBILE NUMBER
@@ -1342,6 +1674,7 @@ test(
   }
 );
 
+
 test(
   "same mobile number can be used by multiple different users",
 
@@ -1412,6 +1745,7 @@ test(
   }
 );
 
+
 test(
   "mobile number cannot be changed after first save",
 
@@ -1464,6 +1798,7 @@ test(
     );
   }
 );
+
 
 test(
   "saved mobile number cannot be removed",
@@ -1518,6 +1853,7 @@ test(
   }
 );
 
+
 test(
   "invalid Bangladesh mobile number is denied",
 
@@ -1564,6 +1900,7 @@ test(
     );
   }
 );
+
 
 /* =========================================================
    OFFER PAID — ADMIN ONLY
@@ -1624,6 +1961,7 @@ test(
   }
 );
 
+
 test(
   "Admin cannot mark Offer Paid for a missing Profile",
 
@@ -1635,6 +1973,7 @@ test(
     );
   }
 );
+
 
 test(
   "regular user cannot create their own Offer Paid status",
@@ -1691,6 +2030,7 @@ test(
   }
 );
 
+
 test(
   "user cannot read their own Offer Paid status",
 
@@ -1725,6 +2065,7 @@ test(
   }
 );
 
+
 test(
   "another regular user cannot read Offer Paid status",
 
@@ -1758,6 +2099,7 @@ test(
   }
 );
 
+
 test(
   "regular user cannot list Offer Paid collection",
 
@@ -1780,6 +2122,7 @@ test(
     );
   }
 );
+
 
 test(
   "Admin can list Offer Paid statuses",
@@ -1820,6 +2163,7 @@ test(
   }
 );
 
+
 test(
   "Offer Paid status cannot be reversed after Admin marks it paid",
 
@@ -1857,6 +2201,7 @@ test(
     );
   }
 );
+
 
 test(
   "already-paid Offer status cannot be rewritten",
@@ -1896,6 +2241,7 @@ test(
   }
 );
 
+
 test(
   "Offer Paid status cannot be deleted",
 
@@ -1923,6 +2269,7 @@ test(
     );
   }
 );
+
 
 test(
   "Offer Paid fields are not stored inside user Profile",
@@ -1992,6 +2339,7 @@ test(
   }
 );
 
+
 /* =========================================================
    REMOVED LEGACY ACCOUNT COLLECTIONS
 ========================================================= */
@@ -2053,6 +2401,7 @@ test(
     }
   }
 );
+
 
 test(
   "removed legacy account collections are also denied to Admin",
