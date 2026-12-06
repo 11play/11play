@@ -1,1021 +1,1775 @@
+
 <!DOCTYPE html>
-<html
-    lang="en"
-    data-main-site-url="https://11play.github.io/11play/"
->
+<html lang="en" data-main-site-url="https://11play.github.io/11play/">
+
 <head>
     <meta charset="UTF-8">
-
-    <meta
-        name="viewport"
-        content="width=device-width, initial-scale=1, viewport-fit=cover"
-    >
-
-    <meta
-        name="robots"
-        content="noindex, nofollow, noarchive, nosnippet"
-    >
-
-    <meta
-        name="referrer"
-        content="strict-origin-when-cross-origin"
-    >
-
-    <meta
-        name="color-scheme"
-        content="light dark"
-    >
-
-    <meta
-        name="description"
-        content="Secure 11Play administration dashboard."
-    >
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="robots" content="noindex, nofollow, noarchive, nosnippet">
+    <meta name="referrer" content="strict-origin-when-cross-origin">
+    <meta name="color-scheme" content="dark">
+    <meta name="description" content="Secure 11Play administration dashboard.">
 
     <title>Admin Dashboard — 11Play</title>
 
-    <link
-        rel="preconnect"
-        href="https://www.gstatic.com"
-        crossorigin
-    >
+    <link rel="preconnect" href="https://www.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="./css/admin.css">
+    <link rel="stylesheet" href="./css/admin-content.css">
 
-    <link
-        rel="stylesheet"
-        href="./css/admin.css"
-    >
+    <style>
+        :root {
+            color-scheme: dark;
+
+            --admin-primary: #58a6ff;
+            --admin-primary-dark: #3188e8;
+            --admin-primary-soft: rgba(50, 119, 220, .18);
+
+            --admin-success: #38c985;
+            --admin-success-dark: #159b61;
+            --admin-success-soft: rgba(30, 160, 105, .14);
+
+            --admin-warning: #f3b84b;
+            --admin-warning-dark: #d18b1c;
+            --admin-warning-soft: rgba(243, 184, 75, .14);
+
+            --admin-danger: #ff727c;
+            --admin-danger-dark: #e34c59;
+            --admin-danger-soft: rgba(227, 76, 89, .14);
+
+            --admin-info: #58b9ed;
+            --admin-info-dark: #258bc5;
+            --admin-info-soft: rgba(37, 139, 197, .14);
+
+            --admin-neutral: #9aabc4;
+            --admin-neutral-soft: #172943;
+
+            --admin-bg: #061124;
+            --admin-surface: #0c1a30;
+            --admin-surface-soft: #10213a;
+            --admin-surface-muted: #142944;
+            --admin-surface-elevated: #10213a;
+
+            --admin-text: #f5f7fc;
+            --admin-text-secondary: #c5d1e3;
+            --admin-text-muted: #a8b8d0;
+            --admin-text-light: #8296b3;
+
+            --admin-border: #293e5c;
+            --admin-border-strong: #3b5578;
+
+            --admin-sidebar-bg: #071329;
+            --admin-sidebar-text: #e8effb;
+            --admin-sidebar-muted: #a8b8d0;
+            --admin-sidebar-active: #142b4b;
+
+            --admin-overlay: rgba(0, 0, 0, .68);
+
+            --admin-shadow-sm: 0 8px 24px rgba(0, 0, 0, .18);
+            --admin-shadow: 0 16px 38px rgba(0, 0, 0, .26);
+            --admin-shadow-lg: 0 24px 70px rgba(0, 0, 0, .42);
+
+            --admin-radius-sm: 10px;
+            --admin-radius: 16px;
+            --admin-radius-lg: 25px;
+        }
+
+        html,
+        body {
+            min-height: 100%;
+            background: var(--admin-bg);
+        }
+
+        body {
+            margin: 0;
+            color: var(--admin-text);
+            font-family: Georgia, "Times New Roman", serif;
+        }
+
+        .admin-app,
+        .admin-dashboard,
+        .admin-main {
+            min-height: 100vh;
+            min-height: 100dvh;
+            background: var(--admin-bg);
+        }
+
+        .admin-dashboard {
+            display: block !important;
+        }
+
+        .admin-sidebar {
+            display: none !important;
+        }
+
+        .admin-main {
+            width: 100%;
+            min-width: 0;
+            overflow: visible;
+        }
+
+        /* STICKY ADMIN TOPBAR */
+
+        .admin-shell-header {
+            position: sticky;
+            position: -webkit-sticky;
+            top: 0;
+            z-index: 1000;
+
+            width: 100%;
+            max-width: 1440px;
+            min-height: 112px;
+
+            margin: 0 auto;
+            padding:
+                max(18px, env(safe-area-inset-top))
+                clamp(18px, 4vw, 55px)
+                18px;
+
+            display: flex;
+            align-items: center;
+            justify-content: flex-start;
+            gap: 14px;
+
+            box-sizing: border-box;
+
+            background: rgba(6, 17, 36, .96);
+            border-bottom: 1px solid var(--admin-border);
+
+            box-shadow: 0 8px 25px rgba(0, 0, 0, .20);
+
+            -webkit-backdrop-filter: blur(16px);
+            backdrop-filter: blur(16px);
+        }
+
+        .admin-shell-brand {
+            min-width: 0;
+            width: auto;
+            flex: 1 1 auto;
+
+            display: flex;
+            align-items: center;
+            gap: clamp(14px, 3vw, 28px);
+
+            color: var(--admin-text);
+            text-decoration: none;
+        }
+
+        .admin-shell-logo {
+            width: clamp(62px, 8vw, 86px);
+            height: clamp(62px, 8vw, 86px);
+
+            flex: 0 0 auto;
+
+            display: flex;
+            align-items: center;
+            justify-content: center;
+
+            border: 2px solid #2e5fa7;
+            border-radius: 18px;
+
+            background: linear-gradient(
+                145deg,
+                #142d54,
+                #0b1b34
+            );
+
+            box-shadow:
+                inset 0 0 0 1px rgba(116, 170, 255, .12),
+                0 8px 22px rgba(0, 0, 0, .22);
+
+            color: #f5f8ff;
+
+            font-family: Arial, Helvetica, sans-serif;
+            font-size: clamp(19px, 2.7vw, 25px);
+            font-style: italic;
+            font-weight: 800;
+            letter-spacing: -1.8px;
+        }
+
+        .admin-shell-logo span:last-child {
+            color: #27a5ff;
+        }
+
+        .admin-shell-divider {
+            width: 2px;
+            height: 55px;
+            flex: 0 0 2px;
+            background: #304664;
+        }
+
+        .admin-shell-title {
+            min-width: 0;
+            color: #f5f6fb;
+
+            font-family: Georgia, "Times New Roman", serif;
+            font-size: clamp(22px, 3.4vw, 36px);
+            font-weight: 700;
+
+            line-height: 1.2;
+            white-space: normal;
+            overflow-wrap: anywhere;
+        }
+
+        /* VISIBLE TOPBAR LOGOUT */
+
+        .admin-shell-logout {
+            display: inline-flex !important;
+            align-items: center;
+            justify-content: center;
+            flex: 0 0 auto;
+
+            min-height: 42px;
+            padding: 10px 16px;
+
+            border: 1px solid var(--admin-border-strong);
+            border-radius: 12px;
+
+            background: var(--admin-surface-soft);
+            color: var(--admin-text);
+
+            font-family: Arial, Helvetica, sans-serif;
+            font-size: 13px;
+            font-weight: 700;
+            white-space: nowrap;
+
+            cursor: pointer;
+
+            transition:
+                background 180ms ease,
+                border-color 180ms ease,
+                color 180ms ease;
+        }
+
+        .admin-shell-logout:hover {
+            border-color: var(--admin-danger);
+            background: var(--admin-danger-soft);
+            color: #ffdce0;
+        }
+
+        .admin-shell-logout:focus-visible {
+            outline: 2px solid var(--admin-primary);
+            outline-offset: 3px;
+        }
+
+        /* MAIN CONTENT */
+
+        .admin-content {
+            width: 100%;
+            max-width: 1440px;
+            margin: 0 auto;
+
+            padding:
+                35px
+                clamp(20px, 3vw, 30px)
+                72px;
+
+            box-sizing: border-box;
+        }
+
+        /* DASHBOARD HEADING */
+
+        .admin-dashboard-welcome {
+            position: relative;
+            margin: 0 0 clamp(35px, 6vw, 65px);
+            padding: 0 clamp(4px, 2.5vw, 24px);
+
+            border: 0;
+            border-radius: 0;
+
+            background: transparent;
+            box-shadow: none;
+        }
+
+        .admin-dashboard-welcome::after,
+        .admin-dashboard-welcome .admin-topbar-eyebrow,
+        .admin-dashboard-welcome > p:last-child {
+            display: none !important;
+        }
+
+        .admin-dashboard-welcome h2 {
+            margin: 0;
+            color: #f7f8fc;
+
+            font-family: Georgia, "Times New Roman", serif;
+            font-size: clamp(29px, 4.8vw, 48px);
+            font-weight: 700;
+
+            letter-spacing: -.025em;
+            line-height: 1.2;
+        }
+
+        /* MANAGEMENT CARDS */
+
+        .admin-management-grid {
+            width: 100%;
+            display: grid;
+            grid-template-columns: minmax(0, 1fr);
+            gap: clamp(22px, 3.5vw, 36px);
+        }
+
+        .admin-management-card {
+            width: 100%;
+            min-width: 0;
+            min-height: clamp(170px, 25vw, 250px);
+
+            display: flex;
+            align-items: center;
+            gap: clamp(18px, 3.5vw, 32px);
+
+            padding: clamp(22px, 4vw, 38px);
+            box-sizing: border-box;
+
+            border: 2px solid #2a405f;
+            border-radius: 25px;
+
+            background: linear-gradient(
+                112deg,
+                #0c1a30 0%,
+                #0a172b 100%
+            );
+
+            text-decoration: none;
+            box-shadow: none;
+
+            transition:
+                border-color 180ms ease,
+                background 180ms ease,
+                transform 180ms ease,
+                box-shadow 180ms ease;
+        }
+
+        .admin-management-card:hover {
+            border-color: #4777b4;
+
+            background: linear-gradient(
+                112deg,
+                #10213c 0%,
+                #0d1d35 100%
+            );
+
+            box-shadow: 0 15px 34px rgba(0, 0, 0, .2);
+            transform: translateY(-2px);
+        }
+
+        .admin-management-icon {
+            width: clamp(68px, 10vw, 104px);
+            height: clamp(68px, 10vw, 104px);
+
+            flex: 0 0 clamp(68px, 10vw, 104px);
+
+            display: grid;
+            place-items: center;
+
+            border: 2px solid #244d8e;
+            border-radius: 22px;
+
+            background: linear-gradient(
+                145deg,
+                #142f5d,
+                #10264b
+            );
+
+            color: #62adff;
+            font-size: 0;
+        }
+
+        .admin-management-icon svg {
+            width: 56%;
+            height: 56%;
+
+            fill: none;
+            stroke: currentColor;
+            stroke-width: 2.2;
+
+            stroke-linecap: round;
+            stroke-linejoin: round;
+        }
+
+        .admin-management-copy {
+            min-width: 0;
+            flex: 1 1 auto;
+
+            display: grid;
+            gap: 10px;
+        }
+
+        .admin-management-copy strong {
+            color: #f5f6fb;
+
+            font-family: Georgia, "Times New Roman", serif;
+            font-size: clamp(23px, 3.5vw, 37px);
+            font-weight: 700;
+            line-height: 1.25;
+        }
+
+        .admin-management-copy small {
+            color: #afc0d9;
+
+            font-family: Georgia, "Times New Roman", serif;
+            font-size: clamp(16px, 2.3vw, 25px);
+            font-weight: 400;
+            line-height: 1.5;
+        }
+
+        .admin-management-arrow {
+            flex: 0 0 auto;
+            color: #58a8ff;
+
+            font-family: Arial, Helvetica, sans-serif;
+            font-size: clamp(29px, 4vw, 40px);
+            font-weight: 400;
+
+            transition: transform 180ms ease;
+        }
+
+        .admin-management-card:hover .admin-management-arrow {
+            transform: translateX(5px);
+        }
+
+        [data-admin-content-shortcut] {
+            display: none !important;
+        }
+
+        /* MANAGEMENT PAGE STYLING */
+
+        .admin-page {
+            color: var(--admin-text);
+        }
+
+        .admin-page-heading h2,
+        .admin-section-heading h3,
+        .admin-dashboard-section h3,
+        .admin-details-header h3 {
+            color: var(--admin-text);
+            font-family: Georgia, "Times New Roman", serif;
+        }
+
+        .admin-page-heading p,
+        .admin-section-heading,
+        .admin-entry-note {
+            color: var(--admin-text-muted);
+        }
+
+        .admin-toolbar,
+        .admin-dashboard-section,
+        .admin-summary-card,
+        .admin-table-wrapper,
+        .admin-details-panel,
+        .admin-content-section,
+        .admin-content-tabs {
+            border-color: var(--admin-border);
+            background: var(--admin-surface);
+            color: var(--admin-text);
+        }
+
+        .admin-table th {
+            background: var(--admin-surface-soft);
+            color: var(--admin-text-secondary);
+        }
+
+        .admin-table td {
+            border-color: var(--admin-border);
+            color: var(--admin-text-secondary);
+        }
+
+        .admin-table tbody tr:hover {
+            background: var(--admin-surface-soft);
+        }
+
+        .admin-toolbar input,
+        .admin-toolbar select,
+        .admin-form input,
+        .admin-form select,
+        .admin-form textarea {
+            border-color: var(--admin-border-strong);
+            background: var(--admin-surface-soft);
+            color: var(--admin-text);
+        }
+
+        /* LOGIN SCREENS */
+
+        .admin-entry-screen {
+            background:
+                radial-gradient(
+                    circle at top left,
+                    rgba(39, 125, 232, .16),
+                    transparent 36%
+                ),
+                radial-gradient(
+                    circle at bottom right,
+                    rgba(39, 125, 232, .08),
+                    transparent 36%
+                ),
+                #061124;
+        }
+
+        .admin-entry-card {
+            border-color: var(--admin-border);
+            background: var(--admin-surface);
+            color: var(--admin-text);
+        }
+
+        .admin-entry-card h1 {
+            color: var(--admin-text);
+        }
+
+        .admin-entry-card p {
+            color: var(--admin-text-secondary);
+        }
+
+        .admin-google-login-button {
+            border-color: var(--admin-border-strong);
+            background: var(--admin-surface-soft);
+            color: var(--admin-text);
+        }
+
+        .admin-google-login-button:hover:not(:disabled) {
+            background: #152c4b;
+        }
+
+        .admin-back-link,
+        .admin-primary-link {
+            color: #68b2ff;
+        }
+
+        /* BACK TO DASHBOARD */
+
+        .admin-page-back {
+            margin: 0 0 22px;
+        }
+
+        .admin-page-back a {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+
+            color: #68b2ff;
+
+            font-family: Arial, Helvetica, sans-serif;
+            font-size: 14px;
+            font-weight: 700;
+        }
+
+        .admin-page-back a:hover {
+            color: #a6d2ff;
+        }
+
+        /* MOBILE RESPONSIVE */
+
+        @media (max-width: 620px) {
+
+            .admin-shell-header {
+                min-height: 82px;
+
+                padding:
+                    max(10px, env(safe-area-inset-top))
+                    14px
+                    10px;
+
+                gap: 8px;
+            }
+
+            .admin-shell-brand {
+                gap: 12px;
+            }
+
+            .admin-shell-logo {
+                width: 54px;
+                height: 54px;
+
+                border-radius: 14px;
+                border-width: 2px;
+                font-size: 18px;
+            }
+
+            .admin-shell-divider {
+                width: 1px;
+                height: 39px;
+                flex-basis: 1px;
+            }
+
+            .admin-shell-title {
+                font-size: clamp(18px, 5vw, 25px);
+                line-height: 1.2;
+            }
+
+            .admin-shell-logout {
+                min-height: 38px;
+                padding: 8px 11px;
+                border-radius: 10px;
+                font-size: 12px;
+            }
+
+            .admin-content {
+                padding: 26px 14px 42px;
+            }
+
+            .admin-dashboard-welcome {
+                margin-bottom: 30px;
+                padding: 0 5px;
+            }
+
+            .admin-dashboard-welcome h2 {
+                font-size: clamp(26px, 7vw, 34px);
+            }
+
+            .admin-management-grid {
+                gap: 17px;
+            }
+
+            .admin-management-card {
+                min-height: 145px;
+                gap: 12px;
+                padding: 17px 13px;
+
+                border-width: 1.5px;
+                border-radius: 18px;
+            }
+
+            .admin-management-icon {
+                width: 54px;
+                height: 54px;
+                flex-basis: 54px;
+                border-radius: 14px;
+            }
+
+            .admin-management-copy {
+                gap: 6px;
+            }
+
+            .admin-management-copy strong {
+                font-size: clamp(17px, 4.5vw, 22px);
+                line-height: 1.25;
+            }
+
+            .admin-management-copy small {
+                font-size: clamp(12px, 3.4vw, 15px);
+                line-height: 1.45;
+            }
+
+            .admin-management-arrow {
+                font-size: 25px;
+            }
+
+            .admin-page-heading {
+                flex-wrap: wrap;
+                gap: 12px;
+            }
+
+            .admin-toolbar {
+                display: flex;
+                flex-direction: column;
+                gap: 12px;
+            }
+
+            .admin-search-field,
+            .admin-toolbar label {
+                width: 100%;
+                box-sizing: border-box;
+            }
+
+            .admin-table-wrapper {
+                overflow-x: auto;
+                -webkit-overflow-scrolling: touch;
+            }
+
+            .admin-table {
+                min-width: 850px;
+            }
+
+            .admin-summary-grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+        }
+
+        @media (max-width: 360px) {
+
+            .admin-shell-header {
+                padding-left: 10px;
+                padding-right: 10px;
+            }
+
+            .admin-shell-brand {
+                gap: 9px;
+            }
+
+            .admin-shell-logo {
+                width: 47px;
+                height: 47px;
+                font-size: 16px;
+            }
+
+            .admin-shell-divider {
+                height: 34px;
+            }
+
+            .admin-shell-title {
+                font-size: 17px;
+            }
+
+            .admin-shell-logout {
+                min-height: 35px;
+                padding: 7px 9px;
+                font-size: 11px;
+            }
+
+            .admin-management-card {
+                gap: 9px;
+                padding: 13px 10px;
+            }
+
+            .admin-management-icon {
+                width: 47px;
+                height: 47px;
+                flex-basis: 47px;
+            }
+
+            .admin-management-copy strong {
+                font-size: 16px;
+            }
+
+            .admin-management-copy small {
+                font-size: 11px;
+            }
+
+            .admin-management-arrow {
+                font-size: 21px;
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+
+            .admin-management-card,
+            .admin-management-arrow,
+            .admin-shell-logout {
+                transition: none !important;
+            }
+        }
+
+        /*
+         * CRITICAL AUTHENTICATION VISIBILITY FIX
+         *
+         * The dashboard uses display:block !important.
+         * This rule ensures that hidden screens remain hidden.
+         */
+
+        [hidden] {
+            display: none !important;
+        }
+    </style>
 </head>
 
 <body>
-    <div
-        class="admin-app"
-        data-admin-app
-        data-admin-screen="loading"
-        aria-busy="true"
-    >
-        <!-- =================================================
-             LOADING SCREEN
-        ================================================== -->
 
-        <section
-            class="admin-entry-screen admin-loading-screen"
-            data-admin-loading-screen
-            aria-hidden="false"
-            aria-live="polite"
-        >
-            <div class="admin-entry-card">
-                <div
-                    class="admin-spinner"
-                    aria-hidden="true"
-                ></div>
+<div class="admin-app"
+     data-admin-app
+     data-admin-screen="loading"
+     aria-busy="true">
 
-                <h1>
-                    11Play Admin
-                </h1>
+    <!-- LOADING SCREEN -->
 
-                <p>
-                    Verifying Admin access...
-                </p>
-            </div>
-        </section>
+    <section class="admin-entry-screen admin-loading-screen"
+             data-admin-loading-screen
+             aria-hidden="false"
+             aria-live="polite">
 
-        <!-- =================================================
-             GOOGLE SIGN-IN SCREEN
-        ================================================== -->
+        <div class="admin-entry-card">
+            <div class="admin-spinner" aria-hidden="true"></div>
+            <h1>11Play Admin</h1>
+            <p>Verifying Admin access...</p>
+        </div>
 
-        <section
-            class="admin-entry-screen"
-            data-admin-auth-screen
-            hidden
-            aria-hidden="true"
-        >
-            <div class="admin-entry-card">
-                <div
-                    class="admin-brand-mark"
-                    aria-hidden="true"
-                >
-                    11
-                </div>
+    </section>
 
-                <h1>
-                    Admin Dashboard
-                </h1>
 
-                <p>
-                    Sign in with the authorized verified Google
-                    account to continue.
-                </p>
+    <!-- GOOGLE SIGN-IN SCREEN -->
 
-                <button
-                    type="button"
+    <section class="admin-entry-screen"
+             data-admin-auth-screen
+             hidden
+             aria-hidden="true">
+
+        <div class="admin-entry-card">
+
+            <div class="admin-brand-mark" aria-hidden="true">11</div>
+
+            <h1>Admin Dashboard</h1>
+
+            <p>
+                Sign in with the authorized verified Google
+                account to continue.
+            </p>
+
+            <button type="button"
                     class="admin-google-login-button"
-                    data-admin-google-login
-                >
-                    <span aria-hidden="true">
-                        G
+                    data-admin-google-login>
+
+                <span aria-hidden="true">G</span>
+                <span>Sign in with Google</span>
+
+            </button>
+
+            <a class="admin-back-link"
+               href="https://11play.github.io/11play/">
+                Back to 11Play
+            </a>
+
+        </div>
+
+    </section>
+
+
+    <!-- ACCESS DENIED SCREEN -->
+
+    <section class="admin-entry-screen"
+             data-admin-access-denied-screen
+             hidden
+             aria-hidden="true"
+             aria-live="assertive">
+
+        <div class="admin-entry-card admin-access-denied-card">
+
+            <div class="admin-entry-icon" aria-hidden="true">!</div>
+
+            <h1>Access Denied</h1>
+
+            <p>
+                This Google account is not authorized to
+                access the 11Play Admin Dashboard.
+            </p>
+
+            <p class="admin-entry-note">
+                Admin access is restricted to the authorized
+                verified Google Admin account.
+            </p>
+
+            <div class="admin-entry-actions">
+
+                <button type="button" data-admin-logout>
+                    Sign Out
+                </button>
+
+                <a class="admin-primary-link"
+                   href="https://11play.github.io/11play/">
+                    Return to 11Play
+                </a>
+
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <!-- ERROR SCREEN -->
+
+    <section class="admin-entry-screen"
+             data-admin-error-screen
+             hidden
+             aria-hidden="true"
+             aria-live="assertive">
+
+        <div class="admin-entry-card admin-error-card">
+
+            <div class="admin-entry-icon" aria-hidden="true">!</div>
+
+            <h1>Admin Dashboard Error</h1>
+
+            <p data-admin-error-message>
+                The Admin Dashboard could not be loaded.
+            </p>
+
+            <div class="admin-entry-actions">
+
+                <button type="button" data-admin-retry>
+                    Try Again
+                </button>
+
+                <a href="https://11play.github.io/11play/">
+                    Back to 11Play
+                </a>
+
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <!-- ADMIN DASHBOARD -->
+
+    <div class="admin-dashboard"
+         data-admin-dashboard
+         hidden
+         aria-hidden="true">
+
+
+        <!-- EXISTING SIDEBAR -->
+
+        <aside class="admin-sidebar">
+
+            <div class="admin-sidebar-header">
+
+                <a class="admin-sidebar-brand"
+                   href="#dashboard"
+                   data-admin-route="dashboard">
+
+                    <span class="admin-brand-logo"
+                          aria-hidden="true">
+                        11
                     </span>
 
                     <span>
-                        Sign in with Google
+                        <strong>11Play</strong>
+                        <small>Admin Dashboard</small>
                     </span>
+
+                </a>
+
+            </div>
+
+
+            <nav class="admin-navigation"
+                 aria-label="Admin Dashboard navigation">
+
+                <a href="#users"
+                   data-admin-route="users">
+
+                    <span aria-hidden="true">♙</span>
+                    <span>User Management</span>
+
+                </a>
+
+                <a href="#content"
+                   data-admin-route="content">
+
+                    <span aria-hidden="true">▦</span>
+                    <span>Frontend Management</span>
+
+                </a>
+
+            </nav>
+
+
+            <div class="admin-sidebar-footer">
+
+                <div class="admin-sidebar-profile">
+
+                    <div class="admin-profile-photo">
+
+                        <img data-admin-photo
+                             alt="Admin profile"
+                             referrerpolicy="no-referrer">
+
+                    </div>
+
+                    <div class="admin-profile-information">
+
+                        <strong data-admin-name>Admin</strong>
+
+                        <small data-admin-email>
+                            casinobuzzbd@gmail.com
+                        </small>
+
+                    </div>
+
+                </div>
+
+                <button type="button"
+                        class="admin-logout-button"
+                        data-admin-logout>
+                    Sign Out
                 </button>
 
-                <a
-                    class="admin-back-link"
-                    href="https://11play.github.io/11play/"
-                >
-                    Back to 11Play
+            </div>
+
+        </aside>
+
+
+        <!-- MAIN AREA -->
+
+        <main class="admin-main">
+
+
+            <!-- SHARED STICKY TOPBAR -->
+
+            <header class="admin-shell-header">
+
+                <a class="admin-shell-brand"
+                   href="#dashboard"
+                   data-admin-route="dashboard"
+                   aria-label="Return to Admin Dashboard">
+
+                    <span class="admin-shell-logo" aria-hidden="true">
+                        <span>11</span><span>Play</span>
+                    </span>
+
+                    <span class="admin-shell-divider"
+                          aria-hidden="true">
+                    </span>
+
+                    <span class="admin-shell-title"
+                          data-admin-page-title
+                          aria-live="polite"
+                          aria-atomic="true">
+                        Admin Dashboard
+                    </span>
+
                 </a>
-            </div>
-        </section>
 
-        <!-- =================================================
-             ACCESS DENIED SCREEN
-        ================================================== -->
-
-        <section
-            class="admin-entry-screen"
-            data-admin-access-denied-screen
-            hidden
-            aria-hidden="true"
-            aria-live="assertive"
-        >
-            <div class="admin-entry-card admin-access-denied-card">
-                <div
-                    class="admin-entry-icon"
-                    aria-hidden="true"
-                >
-                    !
-                </div>
-
-                <h1>
-                    Access Denied
-                </h1>
-
-                <p>
-                    This Google account is not authorized to
-                    access the 11Play Admin Dashboard.
-                </p>
-
-                <p class="admin-entry-note">
-                    Admin access is restricted to the authorized
-                    verified Google Admin account.
-                </p>
-
-                <div class="admin-entry-actions">
-                    <button
-                        type="button"
+                <button type="button"
+                        class="admin-shell-logout"
                         data-admin-logout
-                    >
-                        Sign Out
-                    </button>
+                        aria-label="Sign out of the 11Play Admin Dashboard">
+                    Sign Out
+                </button>
 
-                    <a
-                        class="admin-primary-link"
-                        href="https://11play.github.io/11play/"
-                    >
-                        Return to 11Play
-                    </a>
-                </div>
-            </div>
-        </section>
+            </header>
 
-        <!-- =================================================
-             ERROR SCREEN
-        ================================================== -->
 
-        <section
-            class="admin-entry-screen"
-            data-admin-error-screen
-            hidden
-            aria-hidden="true"
-            aria-live="assertive"
-        >
-            <div class="admin-entry-card admin-error-card">
-                <div
-                    class="admin-entry-icon"
-                    aria-hidden="true"
-                >
-                    !
-                </div>
+            <div class="admin-content">
 
-                <h1>
-                    Admin Dashboard Error
-                </h1>
 
-                <p data-admin-error-message>
-                    The Admin Dashboard could not be loaded.
-                </p>
+                <!-- DASHBOARD HOME -->
 
-                <div class="admin-entry-actions">
-                    <button
-                        type="button"
-                        data-admin-retry
-                    >
-                        Try Again
-                    </button>
+                <section class="admin-page"
+                         data-admin-page="dashboard"
+                         aria-hidden="false">
 
-                    <a href="https://11play.github.io/11play/">
-                        Back to 11Play
-                    </a>
-                </div>
-            </div>
-        </section>
 
-        <!-- =================================================
-             ADMIN DASHBOARD
-        ================================================== -->
+                    <div class="admin-dashboard-welcome">
 
-        <div
-            class="admin-dashboard"
-            data-admin-dashboard
-            hidden
-            aria-hidden="true"
-        >
-            <!-- =============================================
-                 SIDEBAR
-            ============================================== -->
+                        <h2>Choose what you want to manage.</h2>
 
-            <aside class="admin-sidebar">
-                <div class="admin-sidebar-header">
-                    <a
-                        class="admin-sidebar-brand"
-                        href="#dashboard"
-                        data-admin-route="dashboard"
-                    >
-                        <span
-                            class="admin-brand-logo"
-                            aria-hidden="true"
-                        >
-                            11
-                        </span>
-
-                        <span>
-                            <strong>
-                                11Play
-                            </strong>
-
-                            <small>
-                                Admin Dashboard
-                            </small>
-                        </span>
-                    </a>
-                </div>
-
-                <nav
-                    class="admin-navigation"
-                    aria-label="Admin Dashboard navigation"
-                >
-                    <a
-                        href="#dashboard"
-                        data-admin-route="dashboard"
-                    >
-                        <span aria-hidden="true">
-                            ◫
-                        </span>
-
-                        <span>
-                            Dashboard
-                        </span>
-                    </a>
-
-                    <a
-                        href="#users"
-                        data-admin-route="users"
-                    >
-                        <span aria-hidden="true">
-                            ♙
-                        </span>
-
-                        <span>
-                            Users
-                        </span>
-                    </a>
-                </nav>
-
-                <div class="admin-sidebar-footer">
-                    <div class="admin-sidebar-profile">
-                        <div class="admin-profile-photo">
-                            <img
-                                data-admin-photo
-                                alt="Admin profile"
-                                referrerpolicy="no-referrer"
-                            >
-                        </div>
-
-                        <div class="admin-profile-information">
-                            <strong data-admin-name>
-                                Admin
-                            </strong>
-
-                            <small data-admin-email>
-                                casinobuzzbd@gmail.com
-                            </small>
-                        </div>
                     </div>
 
-                    <button
-                        type="button"
-                        class="admin-logout-button"
-                        data-admin-logout
-                    >
-                        Sign Out
-                    </button>
-                </div>
-            </aside>
 
-            <!-- =============================================
-                 MAIN AREA
-            ============================================== -->
+                    <div class="admin-management-grid">
 
-            <main class="admin-main">
-                <header class="admin-topbar">
-                    <div>
-                        <p class="admin-topbar-eyebrow">
-                            11Play Administration
-                        </p>
 
-                        <h1 data-admin-page-title>
-                            Dashboard
-                        </h1>
-                    </div>
+                        <!-- USER MANAGEMENT -->
 
-                    <div class="admin-topbar-actions">
-                        <button
-                            type="button"
-                            data-admin-refresh
-                        >
-                            Refresh
-                        </button>
+                        <a class="admin-management-card"
+                           href="#users"
+                           data-admin-route="users"
+                           aria-label="Open User Management">
 
-                        <div class="admin-topbar-profile">
-                            <img
-                                data-admin-photo
-                                alt="Admin profile"
-                                referrerpolicy="no-referrer"
-                            >
+                            <span class="admin-management-icon"
+                                  aria-hidden="true">
 
-                            <span>
-                                <strong data-admin-name>
-                                    Admin
-                                </strong>
+                                <svg viewBox="0 0 48 48">
 
-                                <small data-admin-email>
-                                    casinobuzzbd@gmail.com
-                                </small>
+                                    <circle cx="24"
+                                            cy="15"
+                                            r="8">
+                                    </circle>
+
+                                    <path d="M8.5 40c1.5-8.2 7-12.3 15.5-12.3S38 31.8 39.5 40">
+                                    </path>
+
+                                </svg>
+
                             </span>
-                        </div>
+
+
+                            <span class="admin-management-copy">
+
+                                <strong>User Management</strong>
+
+                                <small>
+                                    View registered users and manage
+                                    existing Offer payment status.
+                                </small>
+
+                            </span>
+
+
+                            <span class="admin-management-arrow"
+                                  aria-hidden="true">
+                                →
+                            </span>
+
+                        </a>
+
+
+
+                        <!-- FRONTEND MANAGEMENT -->
+
+                        <a class="admin-management-card"
+                           href="#content"
+                           data-admin-route="content"
+                           aria-label="Open Frontend Management">
+
+                            <span class="admin-management-icon"
+                                  aria-hidden="true">
+
+                                <svg viewBox="0 0 48 48">
+
+                                    <rect x="7"
+                                          y="7"
+                                          width="34"
+                                          height="34"
+                                          rx="2">
+                                    </rect>
+
+                                    <path d="M18.3 7v34M29.7 7v34M7 18.3h34M7 29.7h34">
+                                    </path>
+
+                                </svg>
+
+                            </span>
+
+
+                            <span class="admin-management-copy">
+
+                                <strong>Frontend Management</strong>
+
+                                <small>
+                                    Manage the Sites, Banners and News
+                                    displayed on the website.
+                                </small>
+
+                            </span>
+
+
+                            <span class="admin-management-arrow"
+                                  aria-hidden="true">
+                                →
+                            </span>
+
+                        </a>
+
+
                     </div>
-                </header>
 
-                <div class="admin-content">
-                    <!-- =====================================
-                         DASHBOARD PAGE
-                    ====================================== -->
+                </section>
 
-                    <section
-                        class="admin-page"
-                        data-admin-page="dashboard"
-                        aria-hidden="false"
-                    >
-                        <div class="admin-page-heading">
-                            <div>
-                                <h2>
-                                    Dashboard Overview
-                                </h2>
 
-                                <p>
-                                    Registered users and new-user
-                                    Offer payment status.
-                                </p>
-                            </div>
 
-                            <button
-                                type="button"
-                                data-admin-refresh
-                            >
-                                Refresh Dashboard
-                            </button>
+                <!-- USER MANAGEMENT -->
+
+                <section class="admin-page"
+                         data-admin-page="users"
+                         data-admin-users
+                         hidden
+                         aria-hidden="true">
+
+
+                    <div class="admin-page-back">
+
+                        <a href="#dashboard"
+                           data-admin-route="dashboard">
+
+                            <span aria-hidden="true">←</span>
+                            Back to Admin Dashboard
+
+                        </a>
+
+                    </div>
+
+
+                    <!-- USER SUMMARY -->
+
+                    <div class="admin-dashboard-section">
+
+                        <div class="admin-section-heading">
+
+                            <h3>User Summary</h3>
+
+                            <a href="#users"
+                               data-admin-route="users">
+                                View Users
+                            </a>
+
                         </div>
 
-                        <!-- ================================
-                             USER SUMMARY
-                        ================================= -->
 
-                        <div class="admin-dashboard-section">
-                            <div class="admin-section-heading">
-                                <h3>
-                                    User Summary
-                                </h3>
+                        <div class="admin-summary-grid">
 
-                                <a
-                                    href="#users"
-                                    data-admin-route="users"
-                                >
-                                    View Users
-                                </a>
-                            </div>
 
-                            <div class="admin-summary-grid">
-                                <article class="admin-summary-card">
-                                    <span class="admin-summary-label">
-                                        Total Users
-                                    </span>
+                            <article class="admin-summary-card">
 
-                                    <strong
-                                        data-admin-summary-users-total
-                                    >
-                                        0
-                                    </strong>
-
-                                    <small>
-                                        Registered Google users
-                                    </small>
-                                </article>
-
-                                <article class="admin-summary-card">
-                                    <span class="admin-summary-label">
-                                        Active Users
-                                    </span>
-
-                                    <strong
-                                        data-admin-summary-users-active
-                                    >
-                                        0
-                                    </strong>
-
-                                    <small>
-                                        Active accounts
-                                    </small>
-                                </article>
-
-                                <article class="admin-summary-card">
-                                    <span class="admin-summary-label">
-                                        Suspended Users
-                                    </span>
-
-                                    <strong
-                                        data-admin-summary-users-suspended
-                                    >
-                                        0
-                                    </strong>
-
-                                    <small>
-                                        Suspended accounts
-                                    </small>
-                                </article>
-
-                                <article class="admin-summary-card">
-                                    <span class="admin-summary-label">
-                                        Blocked Users
-                                    </span>
-
-                                    <strong
-                                        data-admin-summary-users-blocked
-                                    >
-                                        0
-                                    </strong>
-
-                                    <small>
-                                        Blocked accounts
-                                    </small>
-                                </article>
-                            </div>
-                        </div>
-
-                        <!-- ================================
-                             OFFER SUMMARY
-                        ================================= -->
-
-                        <div class="admin-dashboard-section">
-                            <div class="admin-section-heading">
-                                <h3>
-                                    500 BDT Offer Summary
-                                </h3>
-
-                                <a
-                                    href="#users"
-                                    data-admin-route="users"
-                                >
-                                    Manage Offers
-                                </a>
-                            </div>
-
-                            <div class="admin-summary-grid">
-                                <article class="admin-summary-card">
-                                    <span class="admin-summary-label">
-                                        Total Users
-                                    </span>
-
-                                    <strong
-                                        data-admin-summary-offers-total
-                                    >
-                                        0
-                                    </strong>
-
-                                    <small>
-                                        Users included in Offer tracking
-                                    </small>
-                                </article>
-
-                                <article class="admin-summary-card">
-                                    <span class="admin-summary-label">
-                                        Offer Paid
-                                    </span>
-
-                                    <strong
-                                        data-admin-summary-offers-paid
-                                    >
-                                        0
-                                    </strong>
-
-                                    <small>
-                                        Offer already provided
-                                    </small>
-                                </article>
-
-                                <article class="admin-summary-card">
-                                    <span class="admin-summary-label">
-                                        Offer Unpaid
-                                    </span>
-
-                                    <strong
-                                        data-admin-summary-offers-unpaid
-                                    >
-                                        0
-                                    </strong>
-
-                                    <small>
-                                        Offer not marked as paid
-                                    </small>
-                                </article>
-                            </div>
-                        </div>
-                    </section>
-
-                    <!-- =====================================
-                         USERS PAGE
-                    ====================================== -->
-
-                    <section
-                        class="admin-page"
-                        data-admin-page="users"
-                        data-admin-users
-                        hidden
-                        aria-hidden="true"
-                    >
-                        <div class="admin-page-heading">
-                            <div>
-                                <h2>
-                                    Registered Users
-                                </h2>
-
-                                <p>
-                                    Review user profile information and
-                                    manage the 500 BDT Offer Paid status.
-                                </p>
-                            </div>
-
-                            <button
-                                type="button"
-                                data-admin-users-refresh
-                            >
-                                Refresh Users
-                            </button>
-                        </div>
-
-                        <!-- ================================
-                             FILTERS
-                        ================================= -->
-
-                        <div class="admin-toolbar">
-                            <label class="admin-search-field">
-                                <span>
-                                    Search Users
+                                <span class="admin-summary-label">
+                                    Total Users
                                 </span>
 
-                                <input
-                                    type="search"
-                                    placeholder="Name, username, Gmail, mobile or UID"
-                                    autocomplete="off"
-                                    data-admin-users-search
-                                >
-                            </label>
-
-                            <label>
-                                <span>
-                                    Account Status
-                                </span>
-
-                                <select data-admin-users-status>
-                                    <option value="">
-                                        All Users
-                                    </option>
-
-                                    <option value="active">
-                                        Active
-                                    </option>
-
-                                    <option value="suspended">
-                                        Suspended
-                                    </option>
-
-                                    <option value="blocked">
-                                        Blocked
-                                    </option>
-                                </select>
-                            </label>
-                        </div>
-
-                        <!-- ================================
-                             USER COUNT
-                        ================================= -->
-
-                        <div class="admin-list-summary">
-                            <span>
-                                Total Users:
-                                <strong data-admin-users-total>
+                                <strong data-admin-summary-users-total>
                                     0
                                 </strong>
-                            </span>
+
+                                <small>
+                                    Registered Google users
+                                </small>
+
+                            </article>
+
+
+                            <article class="admin-summary-card">
+
+                                <span class="admin-summary-label">
+                                    Active Users
+                                </span>
+
+                                <strong data-admin-summary-users-active>
+                                    0
+                                </strong>
+
+                                <small>Active accounts</small>
+
+                            </article>
+
+
+                            <article class="admin-summary-card">
+
+                                <span class="admin-summary-label">
+                                    Suspended Users
+                                </span>
+
+                                <strong data-admin-summary-users-suspended>
+                                    0
+                                </strong>
+
+                                <small>Suspended accounts</small>
+
+                            </article>
+
+
+                            <article class="admin-summary-card">
+
+                                <span class="admin-summary-label">
+                                    Blocked Users
+                                </span>
+
+                                <strong data-admin-summary-users-blocked>
+                                    0
+                                </strong>
+
+                                <small>Blocked accounts</small>
+
+                            </article>
+
+
                         </div>
 
-                        <!-- ================================
-                             LOADING / ERROR
-                        ================================= -->
+                    </div>
 
-                        <div
-                            class="admin-inline-state"
-                            data-admin-users-loading
-                            hidden
-                            aria-live="polite"
-                        >
-                            Loading users...
+
+
+                    <!-- OFFER SUMMARY -->
+
+                    <div class="admin-dashboard-section">
+
+                        <div class="admin-section-heading">
+
+                            <h3>500 BDT Offer Summary</h3>
+
+                            <a href="#users"
+                               data-admin-route="users">
+                                Manage Offers
+                            </a>
+
                         </div>
 
-                        <div
-                            class="admin-inline-state admin-error-state"
-                            data-admin-users-error
-                            hidden
-                            role="alert"
-                        >
-                            <span
-                                data-admin-users-error-message
-                            ></span>
+
+                        <div class="admin-summary-grid">
+
+
+                            <article class="admin-summary-card">
+
+                                <span class="admin-summary-label">
+                                    Total Users
+                                </span>
+
+                                <strong data-admin-summary-offers-total>
+                                    0
+                                </strong>
+
+                                <small>
+                                    Users included in Offer tracking
+                                </small>
+
+                            </article>
+
+
+                            <article class="admin-summary-card">
+
+                                <span class="admin-summary-label">
+                                    Offer Paid
+                                </span>
+
+                                <strong data-admin-summary-offers-paid>
+                                    0
+                                </strong>
+
+                                <small>
+                                    Offer already provided
+                                </small>
+
+                            </article>
+
+
+                            <article class="admin-summary-card">
+
+                                <span class="admin-summary-label">
+                                    Offer Unpaid
+                                </span>
+
+                                <strong data-admin-summary-offers-unpaid>
+                                    0
+                                </strong>
+
+                                <small>
+                                    Offer not marked as paid
+                                </small>
+
+                            </article>
+
+
                         </div>
 
-                        <!-- ================================
-                             USERS TABLE
-                        ================================= -->
+                    </div>
 
-                        <div
-                            class="admin-table-wrapper"
-                            tabindex="0"
-                            aria-label="Registered users table"
-                        >
-                            <table class="admin-table">
-                                <thead>
-                                    <tr>
-                                        <th>
-                                            User
-                                        </th>
 
-                                        <th>
-                                            Username
-                                        </th>
 
-                                        <th>
-                                            Gmail
-                                        </th>
+                    <!-- USER PAGE HEADING -->
 
-                                        <th>
-                                            Mobile
-                                        </th>
+                    <div class="admin-page-heading">
 
-                                        <th>
-                                            Registration
-                                        </th>
+                        <div>
 
-                                        <th>
-                                            Last Login
-                                        </th>
+                            <h2>Registered Users</h2>
 
-                                        <th>
-                                            Account Status
-                                        </th>
+                            <p>
+                                Review user profile information and
+                                manage the 500 BDT Offer Paid status.
+                            </p>
 
-                                        <th>
-                                            Offer Status
-                                        </th>
-
-                                        <th>
-                                            Action
-                                        </th>
-                                    </tr>
-                                </thead>
-
-                                <tbody
-                                    data-admin-users-body
-                                ></tbody>
-                            </table>
                         </div>
 
-                        <!-- ================================
-                             EMPTY STATE
-                        ================================= -->
+                        <button type="button"
+                                data-admin-users-refresh>
+                            Refresh Users
+                        </button>
 
-                        <div
-                            class="admin-empty-state"
-                            data-admin-users-empty
-                            hidden
-                        >
-                            No users found.
-                        </div>
+                    </div>
 
-                        <!-- ================================
-                             PAGINATION
-                        ================================= -->
 
-                        <div class="admin-load-more">
-                            <button
-                                type="button"
+
+                    <!-- USER FILTERS -->
+
+                    <div class="admin-toolbar">
+
+                        <label class="admin-search-field">
+
+                            <span>Search Users</span>
+
+                            <input type="search"
+                                   placeholder="Name, username, Gmail, mobile or UID"
+                                   autocomplete="off"
+                                   data-admin-users-search>
+
+                        </label>
+
+
+                        <label>
+
+                            <span>Account Status</span>
+
+                            <select data-admin-users-status>
+
+                                <option value="">All Users</option>
+                                <option value="active">Active</option>
+                                <option value="suspended">Suspended</option>
+                                <option value="blocked">Blocked</option>
+
+                            </select>
+
+                        </label>
+
+                    </div>
+
+
+
+                    <!-- USER COUNT -->
+
+                    <div class="admin-list-summary">
+
+                        <span>
+                            Total Users:
+
+                            <strong data-admin-users-total>
+                                0
+                            </strong>
+                        </span>
+
+                    </div>
+
+
+
+                    <!-- USER LOADING -->
+
+                    <div class="admin-inline-state"
+                         data-admin-users-loading
+                         hidden
+                         aria-live="polite">
+
+                        Loading users...
+
+                    </div>
+
+
+
+                    <!-- USER ERROR -->
+
+                    <div class="admin-inline-state admin-error-state"
+                         data-admin-users-error
+                         hidden
+                         role="alert">
+
+                        <span data-admin-users-error-message></span>
+
+                    </div>
+
+
+
+                    <!-- USER TABLE -->
+
+                    <div class="admin-table-wrapper"
+                         tabindex="0"
+                         aria-label="Registered users table">
+
+                        <table class="admin-table">
+
+                            <thead>
+
+                                <tr>
+                                    <th>User</th>
+                                    <th>Username</th>
+                                    <th>Gmail</th>
+                                    <th>Mobile</th>
+                                    <th>Registration</th>
+                                    <th>Last Login</th>
+                                    <th>Account Status</th>
+                                    <th>Offer Status</th>
+                                    <th>Action</th>
+                                </tr>
+
+                            </thead>
+
+                            <tbody data-admin-users-body></tbody>
+
+                        </table>
+
+                    </div>
+
+
+
+                    <!-- EMPTY STATE -->
+
+                    <div class="admin-empty-state"
+                         data-admin-users-empty
+                         hidden>
+
+                        No users found.
+
+                    </div>
+
+
+
+                    <!-- PAGINATION -->
+
+                    <div class="admin-load-more">
+
+                        <button type="button"
                                 data-admin-users-load-more
-                                hidden
-                            >
-                                Load More Users
-                            </button>
-                        </div>
+                                hidden>
 
-                        <!-- ================================
-                             USER DETAILS PANEL
-                        ================================= -->
+                            Load More Users
 
-                        <aside
-                            class="admin-details-panel"
-                            data-admin-user-details
-                            role="dialog"
-                            aria-modal="true"
-                            aria-labelledby="adminUserDetailsTitle"
-                            tabindex="-1"
-                            hidden
-                            aria-hidden="true"
-                        >
-                            <div class="admin-details-header">
-                                <div>
-                                    <h3 id="adminUserDetailsTitle">
-                                        User Details
-                                    </h3>
+                        </button>
 
-                                    <p data-admin-user-detail-uid>
-                                        —
-                                    </p>
-                                </div>
+                    </div>
 
-                                <button
-                                    type="button"
-                                    aria-label="Close user details"
-                                    data-admin-user-details-close
-                                >
-                                    ×
-                                </button>
+
+
+                    <!-- USER DETAILS PANEL -->
+
+                    <aside class="admin-details-panel"
+                           data-admin-user-details
+                           role="dialog"
+                           aria-modal="true"
+                           aria-labelledby="adminUserDetailsTitle"
+                           tabindex="-1"
+                           hidden
+                           aria-hidden="true">
+
+
+                        <div class="admin-details-header">
+
+                            <div>
+
+                                <h3 id="adminUserDetailsTitle">
+                                    User Details
+                                </h3>
+
+                                <p data-admin-user-detail-uid>—</p>
+
                             </div>
 
-                            <div class="admin-details-content">
-                                <!-- USER IDENTITY -->
+                            <button type="button"
+                                    aria-label="Close user details"
+                                    data-admin-user-details-close>
+                                ×
+                            </button>
 
-                                <div class="admin-user-detail-profile">
-                                    <img
-                                        data-admin-user-detail-photo
-                                        alt="User profile"
-                                        referrerpolicy="no-referrer"
-                                    >
+                        </div>
 
-                                    <div>
-                                        <h4
-                                            data-admin-user-detail-name
-                                        >
-                                            —
-                                        </h4>
 
-                                        <p
-                                            data-admin-user-detail-email
-                                        >
-                                            —
-                                        </p>
-                                    </div>
-                                </div>
 
-                                <!-- PROFILE INFORMATION -->
+                        <div class="admin-details-content">
 
-                                <h4>
-                                    Profile Information
-                                </h4>
 
-                                <div class="admin-detail-grid">
-                                    <div>
-                                        <span>
-                                            Username
-                                        </span>
+                            <!-- USER IDENTITY -->
 
-                                        <strong
-                                            data-admin-user-detail-username
-                                        >
-                                            —
-                                        </strong>
-                                    </div>
+                            <div class="admin-user-detail-profile">
 
-                                    <div>
-                                        <span>
-                                            Gmail
-                                        </span>
+                                <img data-admin-user-detail-photo
+                                     alt="User profile"
+                                     referrerpolicy="no-referrer">
 
-                                        <strong
-                                            data-admin-user-detail-email
-                                        >
-                                            —
-                                        </strong>
-                                    </div>
+                                <div>
 
-                                    <div>
-                                        <span>
-                                            Mobile
-                                        </span>
-
-                                        <strong
-                                            data-admin-user-detail-mobile
-                                        >
-                                            —
-                                        </strong>
-                                    </div>
-
-                                    <div>
-                                        <span>
-                                            Account Status
-                                        </span>
-
-                                        <strong
-                                            data-admin-user-detail-status
-                                        >
-                                            —
-                                        </strong>
-                                    </div>
-
-                                    <div>
-                                        <span>
-                                            Registration Date
-                                        </span>
-
-                                        <strong
-                                            data-admin-user-detail-registration
-                                        >
-                                            —
-                                        </strong>
-                                    </div>
-
-                                    <div>
-                                        <span>
-                                            Last Login
-                                        </span>
-
-                                        <strong
-                                            data-admin-user-detail-last-login
-                                        >
-                                            —
-                                        </strong>
-                                    </div>
-                                </div>
-
-                                <!-- OFFER INFORMATION -->
-
-                                <h4>
-                                    500 BDT Offer
-                                </h4>
-
-                                <div class="admin-detail-grid">
-                                    <div>
-                                        <span>
-                                            Offer Status
-                                        </span>
-
-                                        <strong
-                                            data-admin-user-detail-offer-status
-                                        >
-                                            UNPAID
-                                        </strong>
-                                    </div>
-
-                                    <div>
-                                        <span>
-                                            Paid At
-                                        </span>
-
-                                        <strong
-                                            data-admin-user-detail-offer-paid-at
-                                        >
-                                            —
-                                        </strong>
-                                    </div>
-
-                                    <div>
-                                        <span>
-                                            Paid By
-                                        </span>
-
-                                        <strong
-                                            data-admin-user-detail-offer-paid-by
-                                        >
-                                            —
-                                        </strong>
-                                    </div>
-                                </div>
-
-                                <div class="admin-form">
-                                    <h4>
-                                        Offer Payment Action
+                                    <h4 data-admin-user-detail-name>
+                                        —
                                     </h4>
 
-                                    <p class="admin-entry-note">
-                                        Click Offer Paid only after the
-                                        500 BDT Offer has actually been
-                                        provided to this user.
+                                    <p data-admin-user-detail-email>
+                                        —
                                     </p>
 
-                                    <button
-                                        type="button"
-                                        data-admin-user-detail-offer-paid-action
-                                    >
-                                        Offer Paid
-                                    </button>
                                 </div>
+
                             </div>
-                        </aside>
-                    </section>
-                </div>
-            </main>
-        </div>
 
-        <!-- =================================================
-             TOAST
-        ================================================== -->
 
-        <div
-            class="admin-toast"
-            data-admin-toast
-            data-toast-type="success"
-            role="status"
-            aria-live="polite"
-            aria-atomic="true"
-            hidden
-        >
-            <span data-admin-toast-message></span>
 
-            <button
-                type="button"
-                aria-label="Close notification"
-                data-admin-toast-close
-            >
-                ×
-            </button>
-        </div>
+                            <!-- PROFILE INFORMATION -->
+
+                            <h4>Profile Information</h4>
+
+                            <div class="admin-detail-grid">
+
+                                <div>
+                                    <span>Username</span>
+
+                                    <strong data-admin-user-detail-username>
+                                        —
+                                    </strong>
+                                </div>
+
+
+                                <div>
+                                    <span>Gmail</span>
+
+                                    <strong data-admin-user-detail-email>
+                                        —
+                                    </strong>
+                                </div>
+
+
+                                <div>
+                                    <span>Mobile</span>
+
+                                    <strong data-admin-user-detail-mobile>
+                                        —
+                                    </strong>
+                                </div>
+
+
+                                <div>
+                                    <span>Account Status</span>
+
+                                    <strong data-admin-user-detail-status>
+                                        —
+                                    </strong>
+                                </div>
+
+
+                                <div>
+                                    <span>Registration Date</span>
+
+                                    <strong data-admin-user-detail-registration>
+                                        —
+                                    </strong>
+                                </div>
+
+
+                                <div>
+                                    <span>Last Login</span>
+
+                                    <strong data-admin-user-detail-last-login>
+                                        —
+                                    </strong>
+                                </div>
+
+                            </div>
+
+
+
+                            <!-- OFFER INFORMATION -->
+
+                            <h4>500 BDT Offer</h4>
+
+                            <div class="admin-detail-grid">
+
+                                <div>
+                                    <span>Offer Status</span>
+
+                                    <strong data-admin-user-detail-offer-status>
+                                        UNPAID
+                                    </strong>
+                                </div>
+
+
+                                <div>
+                                    <span>Paid At</span>
+
+                                    <strong data-admin-user-detail-offer-paid-at>
+                                        —
+                                    </strong>
+                                </div>
+
+
+                                <div>
+                                    <span>Paid By</span>
+
+                                    <strong data-admin-user-detail-offer-paid-by>
+                                        —
+                                    </strong>
+                                </div>
+
+                            </div>
+
+
+
+                            <div class="admin-form">
+
+                                <h4>Offer Payment Action</h4>
+
+                                <p class="admin-entry-note">
+                                    Click Offer Paid only after the
+                                    500 BDT Offer has actually been
+                                    provided to this user.
+                                </p>
+
+                                <button type="button"
+                                        data-admin-user-detail-offer-paid-action>
+                                    Offer Paid
+                                </button>
+
+                            </div>
+
+
+                        </div>
+
+                    </aside>
+
+                </section>
+
+
+
+                <!-- FRONTEND DATA MANAGEMENT -->
+
+                <section class="admin-page admin-content-page"
+                         data-admin-page="content"
+                         hidden
+                         aria-hidden="true">
+
+                    <!-- admin.content.js mounts the Sites, Banners and News workspace here. -->
+
+                </section>
+
+
+            </div>
+
+        </main>
+
     </div>
 
-    <!-- =====================================================
-         FIREBASE COMPAT SDK
-    ====================================================== -->
 
-    <script
-        src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"
-    ></script>
 
-    <script
-        src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"
-    ></script>
+    <!-- TOAST NOTIFICATION -->
 
-    <script
-        src="https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore-compat.js"
-    ></script>
+    <div class="admin-toast"
+         data-admin-toast
+         data-toast-type="success"
+         role="status"
+         aria-live="polite"
+         aria-atomic="true"
+         hidden>
 
-    <!-- =====================================================
-         SHARED FIREBASE CONFIGURATION
-    ====================================================== -->
+        <span data-admin-toast-message></span>
 
-    <script src="../js/config/firebase.config.js"></script>
+        <button type="button"
+                aria-label="Close notification"
+                data-admin-toast-close>
+            ×
+        </button>
 
-    <!-- =====================================================
-         SHARED SPARK / FIRESTORE CLIENT
-    ====================================================== -->
+    </div>
 
-    <script src="../js/account/firebase/functions.client.js"></script>
+</div>
 
-    <!-- =====================================================
-         ADMIN MODULES
 
-         Required order:
-         API → Auth → Users → App
-    ====================================================== -->
 
-    <script src="./js/admin.api.js"></script>
-    <script src="./js/admin.auth.js"></script>
-    <script src="./js/admin.users.js"></script>
-    <script src="./js/admin.app.js"></script>
+<!-- FIREBASE COMPAT SDK -->
+
+<script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore-compat.js"></script>
+
+
+<!-- SHARED FIREBASE CONFIGURATION -->
+
+<script src="../js/config/firebase.config.js"></script>
+
+
+<!-- SHARED FIRESTORE CLIENT -->
+
+<script src="../js/account/firebase/functions.client.js"></script>
+
+
+<!-- ADMIN FIREBASE BRIDGE -->
+
+<script src="./js/admin.firebase.js"></script>
+
+
+<!-- ADMIN API AND AUTHENTICATION -->
+
+<script src="./js/admin.api.js"></script>
+<script src="./js/admin.auth.js"></script>
+
+
+<!-- USER MANAGEMENT MODULE -->
+
+<script src="./js/admin.users.js"></script>
+
+
+<!-- MAIN ADMIN APPLICATION -->
+
+<script src="./js/admin.app.js"></script>
+
+
+<!-- FRONTEND CONTENT CONTROLLER -->
+
+<script src="./js/admin.content.js"></script>
+
+
+<!-- FRONTEND COLLECTION MODULES -->
+
+<script src="./js/admin.sites.js"></script>
+<script src="./js/admin.banners.js"></script>
+<script src="./js/admin.news.js"></script>
+
 </body>
 </html>
