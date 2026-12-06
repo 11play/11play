@@ -1,3 +1,4 @@
+
 rules_version = '2';
 
 service cloud.firestore {
@@ -6,8 +7,6 @@ service cloud.firestore {
     /* =====================================================
        11PLAY — FIRESTORE SECURITY RULES
        Firebase Spark + GitHub Pages
-
-       Current architecture:
 
        Public:
        - sites
@@ -22,37 +21,17 @@ service cloud.firestore {
        Admin-only:
        - profileOfferStatus/{firebaseUid}
 
-       Authentication:
-       - Verified Google sign-in required
-       - Firebase UID identifies the account
-       - Same Google/Firebase account restores same Profile
-
-       Mobile:
-       - Bangladesh number format required
-       - Mobile number is NOT globally unique
-       - Different users may use the same mobile number
-       - Once saved to a Profile, user cannot change it
-
-       Offer:
-       - Offer Paid status is separate from user Profile
-       - User cannot read Offer Paid status
-       - User cannot write Offer Paid status
-       - Permanent Admin can mark Offer Paid
-
        Permanent Admin:
        - casinobuzzbd@gmail.com
 
-       Removed systems:
-       - Referral
-       - Referral code
-       - Referral statistics
-       - Reward
-       - Wallet
-       - Withdrawal
-       - Activity
-       - Device binding
-       - Unique mobile reservation
-       - Financial audit system
+       Admin CRUD:
+       - Create Sites, News and Banners
+       - Update Sites, News and Banners
+       - Delete Sites, News and Banners
+       - Public visitors can only read content
+
+       Existing Profile, Google Login, Mobile Lock
+       and Offer Paid security are preserved.
     ===================================================== */
 
 
@@ -66,11 +45,8 @@ service cloud.firestore {
 
     function isVerifiedGoogle() {
       return isSignedIn() &&
-
         request.auth.token.email is string &&
-
         request.auth.token.email_verified == true &&
-
         request.auth.token.firebase.sign_in_provider ==
           'google.com';
     }
@@ -81,30 +57,23 @@ service cloud.firestore {
 
     function isAdmin() {
       return isVerifiedGoogle() &&
-
         currentEmail() ==
           'casinobuzzbd@gmail.com';
     }
 
     function isOwner(uid) {
       return isVerifiedGoogle() &&
-
-        request.auth.uid ==
-          uid;
+        request.auth.uid == uid;
     }
 
     function isRequestTime(value) {
       return value is timestamp &&
-
-        value ==
-          request.time;
+        value == request.time;
     }
 
     function isValidPastOrCurrentTime(value) {
       return value is timestamp &&
-
-        value <=
-          request.time;
+        value <= request.time;
     }
 
 
@@ -114,7 +83,6 @@ service cloud.firestore {
 
     function isValidProfileStatus(value) {
       return value is string &&
-
         value in [
           'active',
           'suspended',
@@ -124,7 +92,6 @@ service cloud.firestore {
 
     function isValidBangladeshMobile(value) {
       return value is string &&
-
         value.matches(
           '^[+]8801[3-9][0-9]{8}$'
         );
@@ -132,29 +99,23 @@ service cloud.firestore {
 
     function isValidEmail(value) {
       return value is string &&
-
         value.size() > 3 &&
-
         value.size() <= 320;
     }
 
     function isValidName(value) {
       return value is string &&
-
         value.size() <= 200;
     }
 
     function isValidUsername(value) {
       return value is string &&
-
         value.size() > 0 &&
-
         value.size() <= 320;
     }
 
     function isValidPhotoURL(value) {
       return value is string &&
-
         value.size() <= 2048;
     }
 
@@ -183,42 +144,28 @@ service cloud.firestore {
     function validProfileCreateKeys(data) {
       return data.keys().hasOnly([
         'uid',
-
         'name',
         'displayName',
-
         'username',
-
         'email',
-
         'photo',
         'photoURL',
-
         'emailVerified',
-
         'providerIds',
-
         'googleConnected',
         'isGoogleConnected',
         'isGoogleSignIn',
-
         'accountType',
-
         'mobileNumber',
         'mobileAdded',
         'mobileLocked',
         'isMobileLocked',
-
         'registrationDate',
         'createdAt',
-
         'lastLogin',
         'lastLoginAt',
-
         'updatedAt',
-
         'status',
-
         'schemaVersion'
       ]);
     }
@@ -228,72 +175,33 @@ service cloud.firestore {
        PROFILE — GOOGLE IDENTITY
     ===================================================== */
 
-    function validGoogleProfileIdentity(
-      uid,
-      data
-    ) {
+    function validGoogleProfileIdentity(uid, data) {
       return isOwner(uid) &&
 
-        data.get(
-          'uid',
-          ''
-        ) ==
-          uid &&
+        data.get('uid', '') == uid &&
 
         isValidEmail(
-          data.get(
-            'email',
-            ''
-          )
+          data.get('email', '')
         ) &&
 
-        data.get(
-          'email',
-          ''
-        ).lower() ==
+        data.get('email', '').lower() ==
           currentEmail() &&
 
-        data.get(
-          'emailVerified',
-          false
-        ) ==
-          true &&
+        data.get('emailVerified', false) == true &&
 
-        data.get(
-          'providerIds',
-          []
-        ) is list &&
+        data.get('providerIds', []) is list &&
 
-        data.get(
-          'providerIds',
-          []
-        ).hasAny([
+        data.get('providerIds', []).hasAny([
           'google.com'
         ]) &&
 
-        data.get(
-          'googleConnected',
-          false
-        ) ==
-          true &&
+        data.get('googleConnected', false) == true &&
 
-        data.get(
-          'isGoogleConnected',
-          false
-        ) ==
-          true &&
+        data.get('isGoogleConnected', false) == true &&
 
-        data.get(
-          'isGoogleSignIn',
-          false
-        ) ==
-          true &&
+        data.get('isGoogleSignIn', false) == true &&
 
-        data.get(
-          'accountType',
-          ''
-        ) ==
-          'google';
+        data.get('accountType', '') == 'google';
     }
 
 
@@ -301,41 +209,20 @@ service cloud.firestore {
        EMAIL RESERVATION VALIDATION
     ===================================================== */
 
-    function emailReservationMatchesUser(
-      uid,
-      email
-    ) {
+    function emailReservationMatchesUser(uid, email) {
       let reservation =
-        getAfter(
-          emailPath(
-            email
-          )
-        );
+        getAfter(emailPath(email));
 
       return reservation != null &&
 
-        reservation.data.get(
-          'email',
-          ''
-        ).lower() ==
+        reservation.data.get('email', '').lower() ==
           email.lower() &&
 
-        reservation.data.get(
-          'uid',
-          ''
-        ) ==
-          uid &&
+        reservation.data.get('uid', '') == uid &&
 
-        reservation.data.get(
-          'userId',
-          ''
-        ) ==
-          uid &&
+        reservation.data.get('userId', '') == uid &&
 
-        reservation.data.get(
-          'provider',
-          ''
-        ) ==
+        reservation.data.get('provider', '') ==
           'google.com';
     }
 
@@ -344,168 +231,58 @@ service cloud.firestore {
        PROFILE CREATE
     ===================================================== */
 
-    function validOwnerProfileCreate(
-      uid
-    ) {
-      let data =
-        request.resource.data;
+    function validOwnerProfileCreate(uid) {
+      let data = request.resource.data;
 
-      let email =
-        data.get(
-          'email',
-          ''
-        );
+      let email = data.get('email', '');
 
-      return validProfileCreateKeys(
-          data
-        ) &&
+      return validProfileCreateKeys(data) &&
 
-        validGoogleProfileIdentity(
-          uid,
-          data
-        ) &&
+        validGoogleProfileIdentity(uid, data) &&
 
+        isValidName(data.get('name', '')) &&
 
-        /* -----------------------------
-           Google Profile fields
-        ----------------------------- */
+        isValidName(data.get('displayName', '')) &&
 
-        isValidName(
-          data.get(
-            'name',
-            ''
-          )
-        ) &&
+        isValidUsername(data.get('username', '')) &&
 
-        isValidName(
-          data.get(
-            'displayName',
-            ''
-          )
-        ) &&
+        isValidPhotoURL(data.get('photo', '')) &&
 
-        isValidUsername(
-          data.get(
-            'username',
-            ''
-          )
-        ) &&
+        isValidPhotoURL(data.get('photoURL', '')) &&
 
-        isValidPhotoURL(
-          data.get(
-            'photo',
-            ''
-          )
-        ) &&
+        data.get('mobileNumber', '') == '' &&
 
-        isValidPhotoURL(
-          data.get(
-            'photoURL',
-            ''
-          )
-        ) &&
+        data.get('mobileAdded', false) == false &&
 
+        data.get('mobileLocked', false) == false &&
 
-        /* -----------------------------
-           Initial mobile state
-        ----------------------------- */
-
-        data.get(
-          'mobileNumber',
-          ''
-        ) ==
-          '' &&
-
-        data.get(
-          'mobileAdded',
-          false
-        ) ==
-          false &&
-
-        data.get(
-          'mobileLocked',
-          false
-        ) ==
-          false &&
-
-        data.get(
-          'isMobileLocked',
-          false
-        ) ==
-          false &&
-
-
-        /* -----------------------------
-           Registration
-        ----------------------------- */
+        data.get('isMobileLocked', false) == false &&
 
         isValidPastOrCurrentTime(
-          data.get(
-            'registrationDate',
-            null
-          )
+          data.get('registrationDate', null)
         ) &&
 
         isRequestTime(
-          data.get(
-            'createdAt',
-            null
-          )
-        ) &&
-
-
-        /* -----------------------------
-           Login
-        ----------------------------- */
-
-        isValidPastOrCurrentTime(
-          data.get(
-            'lastLogin',
-            null
-          )
+          data.get('createdAt', null)
         ) &&
 
         isValidPastOrCurrentTime(
-          data.get(
-            'lastLoginAt',
-            null
-          )
+          data.get('lastLogin', null)
         ) &&
 
+        isValidPastOrCurrentTime(
+          data.get('lastLoginAt', null)
+        ) &&
 
-        /* -----------------------------
-           Account
-        ----------------------------- */
-
-        data.get(
-          'status',
-          ''
-        ) ==
-          'active' &&
+        data.get('status', '') == 'active' &&
 
         isRequestTime(
-          data.get(
-            'updatedAt',
-            null
-          )
+          data.get('updatedAt', null)
         ) &&
 
-        data.get(
-          'schemaVersion',
-          0
-        ) ==
-          4 &&
+        data.get('schemaVersion', 0) == 4 &&
 
-
-        /* -----------------------------
-           Email reservation must exist
-           after the transaction.
-        ----------------------------- */
-
-        emailReservationMatchesUser(
-          uid,
-          email
-        );
+        emailReservationMatchesUser(uid, email);
     }
 
 
@@ -513,219 +290,87 @@ service cloud.firestore {
        PROFILE UPDATE — IMMUTABLE ACCOUNT IDENTITY
     ===================================================== */
 
-    function validImmutableProfileFields(
-      before,
-      after
-    ) {
+    function validImmutableProfileFields(before, after) {
       return
 
-        after.get(
-          'uid',
-          ''
-        ) ==
-          before.get(
-            'uid',
-            ''
-          ) &&
-
-
-        /*
-         * Existing registered email cannot change.
-         * Migration from an old missing email is allowed.
-         */
+        after.get('uid', '') ==
+          before.get('uid', '') &&
 
         (
-          before.get(
-            'email',
-            ''
-          ) ==
-            '' ||
+          before.get('email', '') == '' ||
 
-          after.get(
-            'email',
-            ''
-          ).lower() ==
-            before.get(
-              'email',
-              ''
-            ).lower()
+          after.get('email', '').lower() ==
+            before.get('email', '').lower()
         ) &&
 
+        after.get('registrationDate', null) ==
+          before.get('registrationDate', null) &&
 
-        /*
-         * Registration information is permanent.
-         */
-
-        after.get(
-          'registrationDate',
-          null
-        ) ==
-          before.get(
-            'registrationDate',
-            null
-          ) &&
-
-        after.get(
-          'createdAt',
-          null
-        ) ==
-          before.get(
-            'createdAt',
-            null
-          );
+        after.get('createdAt', null) ==
+          before.get('createdAt', null);
     }
 
 
     /* =====================================================
        PROFILE UPDATE — STATUS PROTECTION
-
-       Ordinary user cannot suspend, block or activate
-       their own account manually.
-
-       Existing status is preserved.
-
-       Old Profile without status may migrate to active.
     ===================================================== */
 
-    function validUserStatusTransition(
-      before,
-      after
-    ) {
-      let oldStatus =
-        before.get(
-          'status',
-          ''
-        );
-
-      let newStatus =
-        after.get(
-          'status',
-          ''
-        );
+    function validUserStatusTransition(before, after) {
+      let oldStatus = before.get('status', '');
+      let newStatus = after.get('status', '');
 
       return (
-        oldStatus ==
-          '' &&
-
-        newStatus ==
-          'active'
+        oldStatus == '' &&
+        newStatus == 'active'
       ) || (
-        isValidProfileStatus(
-          oldStatus
-        ) &&
-
-        newStatus ==
-          oldStatus
+        isValidProfileStatus(oldStatus) &&
+        newStatus == oldStatus
       );
     }
 
 
     /* =====================================================
        PROFILE UPDATE — MOBILE
-
-       Mobile is unique only inside THIS Profile.
-
-       It is NOT globally unique.
-
-       Another user may use the same mobile number.
     ===================================================== */
 
-    function mobileFieldsUnchanged(
-      before,
-      after
-    ) {
+    function mobileFieldsUnchanged(before, after) {
       return
 
-        after.get(
-          'mobileNumber',
-          ''
-        ) ==
-          before.get(
-            'mobileNumber',
-            ''
-          ) &&
+        after.get('mobileNumber', '') ==
+          before.get('mobileNumber', '') &&
 
-        after.get(
-          'mobileAdded',
-          false
-        ) ==
-          before.get(
-            'mobileAdded',
-            false
-          ) &&
+        after.get('mobileAdded', false) ==
+          before.get('mobileAdded', false) &&
 
-        after.get(
-          'mobileLocked',
-          false
-        ) ==
-          before.get(
-            'mobileLocked',
-            false
-          ) &&
+        after.get('mobileLocked', false) ==
+          before.get('mobileLocked', false) &&
 
-        after.get(
-          'isMobileLocked',
-          false
-        ) ==
-          before.get(
-            'isMobileLocked',
-            false
-          );
+        after.get('isMobileLocked', false) ==
+          before.get('isMobileLocked', false);
     }
 
-    function validNewMobileSave(
-      before,
-      after
-    ) {
+    function validNewMobileSave(before, after) {
       return
 
-        before.get(
-          'mobileNumber',
-          ''
-        ) ==
-          '' &&
+        before.get('mobileNumber', '') == '' &&
 
         isValidBangladeshMobile(
-          after.get(
-            'mobileNumber',
-            ''
-          )
+          after.get('mobileNumber', '')
         ) &&
 
-        after.get(
-          'mobileAdded',
-          false
-        ) ==
-          true &&
+        after.get('mobileAdded', false) == true &&
 
-        after.get(
-          'mobileLocked',
-          false
-        ) ==
-          true &&
+        after.get('mobileLocked', false) == true &&
 
-        after.get(
-          'isMobileLocked',
-          false
-        ) ==
-          true;
+        after.get('isMobileLocked', false) == true;
     }
 
-    function validMobileTransition(
-      before,
-      after
-    ) {
+    function validMobileTransition(before, after) {
       return
 
-        mobileFieldsUnchanged(
-          before,
-          after
-        ) ||
+        mobileFieldsUnchanged(before, after) ||
 
-        validNewMobileSave(
-          before,
-          after
-        );
+        validNewMobileSave(before, after);
     }
 
 
@@ -733,223 +378,87 @@ service cloud.firestore {
        PROFILE UPDATE
     ===================================================== */
 
-    function validOwnerProfileUpdate(
-      uid
-    ) {
-      let before =
-        resource.data;
+    function validOwnerProfileUpdate(uid) {
+      let before = resource.data;
+      let after = request.resource.data;
 
-      let after =
-        request.resource.data;
-
-      let email =
-        after.get(
-          'email',
-          ''
-        );
+      let email = after.get('email', '');
 
       return isOwner(uid) &&
 
-
-        /*
-         * Only these fields can ever be changed or added
-         * by the signed-in Profile owner.
-         */
-
-        after.diff(
-          before
-        ).affectedKeys().hasOnly([
+        after.diff(before).affectedKeys().hasOnly([
           'name',
           'displayName',
-
           'username',
-
           'email',
-
           'photo',
           'photoURL',
-
           'emailVerified',
-
           'providerIds',
-
           'googleConnected',
           'isGoogleConnected',
           'isGoogleSignIn',
-
           'accountType',
-
           'mobileNumber',
           'mobileAdded',
           'mobileLocked',
           'isMobileLocked',
-
           'lastLogin',
           'lastLoginAt',
-
           'updatedAt',
-
           'status',
-
           'schemaVersion'
         ]) &&
 
+        validGoogleProfileIdentity(uid, after) &&
 
-        /* -----------------------------
-           Identity
-        ----------------------------- */
+        validImmutableProfileFields(before, after) &&
 
-        validGoogleProfileIdentity(
-          uid,
-          after
-        ) &&
+        isValidName(after.get('name', '')) &&
 
-        validImmutableProfileFields(
-          before,
-          after
-        ) &&
+        isValidName(after.get('displayName', '')) &&
 
+        isValidUsername(after.get('username', '')) &&
 
-        /* -----------------------------
-           Google presentation
-        ----------------------------- */
+        isValidPhotoURL(after.get('photo', '')) &&
 
-        isValidName(
-          after.get(
-            'name',
-            ''
-          )
-        ) &&
+        isValidPhotoURL(after.get('photoURL', '')) &&
 
-        isValidName(
-          after.get(
-            'displayName',
-            ''
-          )
-        ) &&
+        validMobileTransition(before, after) &&
 
-        isValidUsername(
-          after.get(
-            'username',
-            ''
-          )
-        ) &&
-
-        isValidPhotoURL(
-          after.get(
-            'photo',
-            ''
-          )
-        ) &&
-
-        isValidPhotoURL(
-          after.get(
-            'photoURL',
-            ''
-          )
-        ) &&
-
-
-        /* -----------------------------
-           Mobile
-        ----------------------------- */
-
-        validMobileTransition(
-          before,
-          after
-        ) &&
-
-
-        /* -----------------------------
-           Status cannot be self-edited
-        ----------------------------- */
-
-        validUserStatusTransition(
-          before,
-          after
-        ) &&
-
-
-        /* -----------------------------
-           Login dates
-        ----------------------------- */
+        validUserStatusTransition(before, after) &&
 
         isValidPastOrCurrentTime(
-          after.get(
-            'lastLogin',
-            null
-          )
+          after.get('lastLogin', null)
         ) &&
 
         isValidPastOrCurrentTime(
-          after.get(
-            'lastLoginAt',
-            null
-          )
+          after.get('lastLoginAt', null)
         ) &&
-
-
-        /* -----------------------------
-           Server-controlled update time
-        ----------------------------- */
 
         isRequestTime(
-          after.get(
-            'updatedAt',
-            null
-          )
+          after.get('updatedAt', null)
         ) &&
 
-        after.get(
-          'schemaVersion',
-          0
-        ) ==
-          4 &&
+        after.get('schemaVersion', 0) == 4 &&
 
-
-        /* -----------------------------
-           Email reservation
-        ----------------------------- */
-
-        emailReservationMatchesUser(
-          uid,
-          email
-        );
+        emailReservationMatchesUser(uid, email);
     }
 
 
     /* =====================================================
        EMAIL RESERVATION CREATE
-
-       profileEmails/{email}
-
-       Purpose:
-       - One verified Google email -> one UID
-       - One verified Google email -> one 11Play Profile
-
-       User may read only the reservation corresponding
-       to their currently authenticated Google email.
-
-       User cannot list the collection.
     ===================================================== */
 
-    function validEmailReservationCreate(
-      emailId
-    ) {
-      let data =
-        request.resource.data;
+    function validEmailReservationCreate(emailId) {
+      let data = request.resource.data;
 
       let profileAfter =
-        getAfter(
-          profilePath(
-            request.auth.uid
-          )
-        );
+        getAfter(profilePath(request.auth.uid));
 
       return isVerifiedGoogle() &&
 
-        emailId ==
-          currentEmail() &&
+        emailId == currentEmail() &&
 
         data.keys().hasOnly([
           'email',
@@ -960,85 +469,42 @@ service cloud.firestore {
           'schemaVersion'
         ]) &&
 
-        data.get(
-          'email',
-          ''
-        ).lower() ==
+        data.get('email', '').lower() ==
           currentEmail() &&
 
-        data.get(
-          'uid',
-          ''
-        ) ==
+        data.get('uid', '') ==
           request.auth.uid &&
 
-        data.get(
-          'userId',
-          ''
-        ) ==
+        data.get('userId', '') ==
           request.auth.uid &&
 
-        data.get(
-          'provider',
-          ''
-        ) ==
+        data.get('provider', '') ==
           'google.com' &&
 
         isRequestTime(
-          data.get(
-            'createdAt',
-            null
-          )
+          data.get('createdAt', null)
         ) &&
 
-        data.get(
-          'schemaVersion',
-          0
-        ) ==
-          4 &&
-
-
-        /*
-         * Email reservation is valid only when the matching
-         * Profile exists after the same transaction.
-         */
+        data.get('schemaVersion', 0) == 4 &&
 
         profileAfter != null &&
 
-        profileAfter.data.get(
-          'uid',
-          ''
-        ) ==
+        profileAfter.data.get('uid', '') ==
           request.auth.uid &&
 
-        profileAfter.data.get(
-          'email',
-          ''
-        ).lower() ==
+        profileAfter.data.get('email', '').lower() ==
           currentEmail();
     }
 
 
     /* =====================================================
        OFFER PAID — CREATE
-
-       Admin-only data.
-
-       User Profile does NOT contain this information.
     ===================================================== */
 
-    function validOfferPaidCreate(
-      uid
-    ) {
-      let data =
-        request.resource.data;
+    function validOfferPaidCreate(uid) {
+      let data = request.resource.data;
 
-      let profile =
-        get(
-          profilePath(
-            uid
-          )
-        );
+      let profile = get(profilePath(uid));
 
       return isAdmin() &&
 
@@ -1046,241 +512,156 @@ service cloud.firestore {
 
         data.keys().hasOnly([
           'uid',
-
           'offerPaid',
           'offerPaidAt',
-
           'offerPaidByUid',
           'offerPaidByEmail',
-
           'createdAt',
           'updatedAt',
-
           'schemaVersion'
         ]) &&
 
-        data.get(
-          'uid',
-          ''
-        ) ==
-          uid &&
+        data.get('uid', '') == uid &&
 
-        data.get(
-          'offerPaid',
-          false
-        ) ==
-          true &&
+        data.get('offerPaid', false) == true &&
 
         isRequestTime(
-          data.get(
-            'offerPaidAt',
-            null
-          )
+          data.get('offerPaidAt', null)
         ) &&
 
-        data.get(
-          'offerPaidByUid',
-          ''
-        ) ==
+        data.get('offerPaidByUid', '') ==
           request.auth.uid &&
 
-        data.get(
-          'offerPaidByEmail',
-          ''
-        ).lower() ==
+        data.get('offerPaidByEmail', '').lower() ==
           currentEmail() &&
 
         isRequestTime(
-          data.get(
-            'createdAt',
-            null
-          )
+          data.get('createdAt', null)
         ) &&
 
         isRequestTime(
-          data.get(
-            'updatedAt',
-            null
-          )
+          data.get('updatedAt', null)
         ) &&
 
-        data.get(
-          'schemaVersion',
-          0
-        ) ==
-          4;
+        data.get('schemaVersion', 0) == 4;
     }
 
 
     /* =====================================================
        OFFER PAID — UPDATE
-
-       Used only if an older Offer status document exists
-       with offerPaid == false.
-
-       Once true, it cannot be changed back through Rules.
     ===================================================== */
 
-    function validOfferPaidUpdate(
-      uid
-    ) {
-      let before =
-        resource.data;
+    function validOfferPaidUpdate(uid) {
+      let before = resource.data;
+      let after = request.resource.data;
 
-      let after =
-        request.resource.data;
-
-      let profile =
-        get(
-          profilePath(
-            uid
-          )
-        );
+      let profile = get(profilePath(uid));
 
       return isAdmin() &&
 
         profile != null &&
 
-        before.get(
-          'offerPaid',
-          false
-        ) ==
-          false &&
+        before.get('offerPaid', false) == false &&
 
-        after.get(
-          'offerPaid',
-          false
-        ) ==
-          true &&
+        after.get('offerPaid', false) == true &&
 
         after.keys().hasOnly([
           'uid',
-
           'offerPaid',
           'offerPaidAt',
-
           'offerPaidByUid',
           'offerPaidByEmail',
-
           'createdAt',
           'updatedAt',
-
           'schemaVersion'
         ]) &&
 
-        after.get(
-          'uid',
-          ''
-        ) ==
-          uid &&
+        after.get('uid', '') == uid &&
 
-        after.diff(
-          before
-        ).affectedKeys().hasOnly([
+        after.diff(before).affectedKeys().hasOnly([
           'offerPaid',
           'offerPaidAt',
-
           'offerPaidByUid',
           'offerPaidByEmail',
-
           'createdAt',
           'updatedAt',
-
           'schemaVersion'
         ]) &&
 
         isRequestTime(
-          after.get(
-            'offerPaidAt',
-            null
-          )
+          after.get('offerPaidAt', null)
         ) &&
 
-        after.get(
-          'offerPaidByUid',
-          ''
-        ) ==
+        after.get('offerPaidByUid', '') ==
           request.auth.uid &&
 
-        after.get(
-          'offerPaidByEmail',
-          ''
-        ).lower() ==
+        after.get('offerPaidByEmail', '').lower() ==
           currentEmail() &&
-
-
-        /*
-         * Preserve an existing creation date.
-         * Migration from a document without createdAt may
-         * initialize createdAt now.
-         */
 
         (
           (
-            before.get(
-              'createdAt',
-              null
-            ) is timestamp &&
+            before.get('createdAt', null) is timestamp &&
 
-            after.get(
-              'createdAt',
-              null
-            ) ==
-              before.get(
-                'createdAt',
-                null
-              )
+            after.get('createdAt', null) ==
+              before.get('createdAt', null)
           ) ||
 
           (
-            before.get(
-              'createdAt',
-              null
-            ) ==
-              null &&
+            before.get('createdAt', null) == null &&
 
             isRequestTime(
-              after.get(
-                'createdAt',
-                null
-              )
+              after.get('createdAt', null)
             )
           )
         ) &&
 
         isRequestTime(
-          after.get(
-            'updatedAt',
-            null
-          )
+          after.get('updatedAt', null)
         ) &&
 
-        after.get(
-          'schemaVersion',
-          0
-        ) ==
-          4;
+        after.get('schemaVersion', 0) == 4;
     }
 
 
     /* =====================================================
        PUBLIC APPLICATION DATA
+       SITES / NEWS / BANNERS
     ===================================================== */
 
     match /sites/{siteId} {
+
+      // Public read access.
       allow read: if true;
-      allow write: if false;
+
+      // Verified permanent Admin: Create, Edit, Delete.
+      allow create, update, delete: if isAdmin();
     }
+
 
     match /news/{newsId} {
+
+      // Public read access.
       allow read: if true;
-      allow write: if false;
+
+      // Verified permanent Admin: Create, Edit, Delete.
+      allow create, update, delete: if isAdmin();
     }
 
+
     match /banners/{bannerId} {
+
+      // Public read access.
       allow read: if true;
-      allow write: if false;
+
+      // Verified permanent Admin: Create, Edit, Delete.
+      allow create, update, delete: if isAdmin();
     }
+
+
+    /* =====================================================
+       SITE CLICKS
+       Read only. No client writes.
+    ===================================================== */
 
     match /siteClicks/{siteId} {
       allow read: if true;
@@ -1290,39 +671,27 @@ service cloud.firestore {
 
     /* =====================================================
        PROFILE USERS
-
-       Owner:
-       - get own Profile
-       - create own Profile
-       - update allowed own Profile fields
-
-       Admin:
-       - get any Profile
-       - list all Profiles
-
-       Admin does NOT modify Profile data through this rule.
-       Offer status has its own collection.
     ===================================================== */
 
     match /profileUsers/{uid} {
 
+      // Owner can read own Profile; Admin can read any Profile.
       allow get: if
         isOwner(uid) ||
         isAdmin();
 
-      allow list: if
-        isAdmin();
+      // Only Admin can list Profiles.
+      allow list: if isAdmin();
 
+      // Owner can create own Profile.
       allow create: if
-        validOwnerProfileCreate(
-          uid
-        );
+        validOwnerProfileCreate(uid);
 
+      // Owner can update permitted Profile fields.
       allow update: if
-        validOwnerProfileUpdate(
-          uid
-        );
+        validOwnerProfileUpdate(uid);
 
+      // Profile deletion disabled.
       allow delete: if false;
     }
 
@@ -1333,66 +702,47 @@ service cloud.firestore {
 
     match /profileEmails/{emailId} {
 
-      /*
-       * Required by ensureProfile transaction so the
-       * signed-in Google account can check whether its own
-       * email reservation already exists.
-       */
-
+      // User can read only their own verified Google email.
       allow get: if
         isVerifiedGoogle() &&
+        emailId == currentEmail();
 
-        emailId ==
-          currentEmail();
-
+      // No collection listing.
       allow list: if false;
 
+      // Validated reservation creation.
       allow create: if
-        validEmailReservationCreate(
-          emailId
-        );
+        validEmailReservationCreate(emailId);
 
+      // Reservation cannot be modified or deleted.
       allow update, delete: if false;
     }
 
 
     /* =====================================================
        ADMIN-ONLY OFFER PAID STATUS
-
-       Ordinary user:
-       - no get
-       - no list
-       - no create
-       - no update
-
-       Admin:
-       - get
-       - list
-       - mark Offer Paid
     ===================================================== */
 
     match /profileOfferStatus/{uid} {
 
-      allow get, list: if
-        isAdmin();
+      // Admin can read and list Offer Paid records.
+      allow get, list: if isAdmin();
 
+      // Admin can create Offer Paid records.
       allow create: if
-        validOfferPaidCreate(
-          uid
-        );
+        validOfferPaidCreate(uid);
 
+      // Admin can mark existing unpaid record as paid.
       allow update: if
-        validOfferPaidUpdate(
-          uid
-        );
+        validOfferPaidUpdate(uid);
 
+      // Deletion disabled.
       allow delete: if false;
     }
 
 
     /* =====================================================
        OLD ACCOUNT COLLECTIONS
-
        No explicit permissions are provided for:
        - profileReferralCodes
        - profileMobiles
@@ -1409,7 +759,7 @@ service cloud.firestore {
        - profileSettings
        - profileAdmins
 
-       They therefore reach DEFAULT DENY below.
+       These collections remain DEFAULT DENY.
     ===================================================== */
 
 
@@ -1420,5 +770,6 @@ service cloud.firestore {
     match /{document=**} {
       allow read, write: if false;
     }
+
   }
 }
